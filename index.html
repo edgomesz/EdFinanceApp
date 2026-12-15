@@ -118,6 +118,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 .ev7{height:200px}.ev7 .bs i{position:relative;max-width:30px!important;background:var(--s2)}.ev7 .bs i.fut{background:color-mix(in srgb,var(--s2) 45%,var(--card))}.ev7 .bs b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:500;font-style:normal;color:var(--ink);padding-bottom:2px}
 .stk{height:200px;padding-top:18px}.stk .mc{position:relative}.stk .col{display:flex;flex-direction:column-reverse;gap:2px;width:100%;max-width:34px;margin:0 auto;position:relative}.stk .col i{display:block;width:100%;min-height:2px}.stk .col i:nth-last-child(2){border-radius:4px 4px 0 0}.stk .col b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;padding-bottom:2px}
 .src{border-bottom:1px solid var(--line)}.src:last-child{border:0}.src summary{list-style:none;cursor:pointer;padding:12px 0}.src summary::-webkit-details-marker{display:none}.src .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.src .ar{display:inline-block;color:var(--mute);margin-left:6px}.src[open] .ar{transform:rotate(90deg)}.src small{display:block;margin-top:6px}.src ul{list-style:none;margin:0;padding:0 0 12px 18px;font-size:14px}.src ul li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.aj{margin:14px 0 0;padding:0;list-style:none;counter-reset:p;display:grid;gap:16px}.aj>li{counter-increment:p;padding-left:38px;position:relative;font-size:15px}.aj>li::before{content:counter(p);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}.aj>li>b{display:block;margin-bottom:2px}.aj ul{margin:4px 0 0;padding-left:18px}.aj a{color:inherit;text-underline-offset:3px}.org{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;background:var(--soft);border-radius:10px;padding:8px 12px}.org code{flex:1 1 160px;font:500 14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.org .sm{background:var(--card)}
 .sub2{margin-top:8px}.sub2 label{border-radius:999px;line-height:1.15;padding:0 6px}.sub2 input:checked+label{background:var(--soft);color:var(--ink);border:2px solid var(--acc);font-weight:600}
 .mth{display:flex;align-items:center;justify-content:space-between;gap:12px}.mth label{display:flex;align-items:center;gap:8px;margin:0;flex:none;cursor:pointer}.mth input{width:44px;height:44px;padding:4px;cursor:pointer}
 .res{margin:10px 0 0;font-size:15px}.res div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.res div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600}
@@ -469,7 +470,7 @@ function rAjustes(){
  <h2>Backup</h2><div class="card"><p style="margin:0 0 10px">Seus dados ficam só neste aparelho. Salve um backup de vez em quando.</p><div class="acts">${gid()?`<button class="btn pri" id="dSave"${drvBusy?' disabled':''}>Salvar no Drive</button>`:'<button class="btn pri" id="dGid">Conectar o Drive</button>'}<button class="btn" id="exp">Exportar arquivo</button><button class="btn" id="imp">Importar arquivo</button></div>
  <p class="dst">${drvBusy?esc(drvBusy):DRV.email?`Conta do Drive: <b>${esc(DRV.email)}</b>${DRV.last?' · último envio em '+fdt(DRV.last):''}`:gid()?'Pronto para usar. No primeiro envio, o Google pergunta qual conta usar.':'Para salvar no Drive, conecte com o seu próprio ID do Google. É opcional: exportar e importar arquivo funcionam sem isso.'}</p>
  <p class="mute" style="font-size:13px;margin:6px 0 0">"Salvar no Drive" guarda um arquivo por dia e mantém os ${KEEP} últimos, mais o último de cada mês.</p>
- <div class="acts" style="margin-top:14px">${gid()?`<button class="sm" id="dRest"${drvBusy?' disabled':''}>Restaurar do Drive</button>`:''}<button class="sm" id="cpy">Copiar backup</button>${gid()&&DRV.email?`<button class="sm" id="dConta"${drvBusy?' disabled':''}>Trocar conta</button>`:''}${gid()?`<button class="sm" id="dGid"${drvBusy?' disabled':''}>ID do Google</button>`:''}</div>
+ <div class="acts" style="margin-top:14px">${gid()?`<button class="sm" id="dRest"${drvBusy?' disabled':''}>Restaurar do Drive</button>`:''}<button class="sm" id="cpy">Copiar backup</button><button class="sm" id="dAj">Como conectar o Drive</button>${gid()&&DRV.email?`<button class="sm" id="dConta"${drvBusy?' disabled':''}>Trocar conta</button>`:''}${gid()?`<button class="sm" id="dGid"${drvBusy?' disabled':''}>ID do Google</button>`:''}</div>
  <label for="paste">Ou cole aqui um backup copiado</label><textarea id="paste" rows="3"></textarea><button class="btn" id="pasteGo" style="margin-top:8px">Restaurar do texto colado</button><p class="note">Importar substitui tudo o que está neste aparelho.</p></div>
  <h2>Zona de cuidado</h2><div class="card acts"><button class="btn danger" id="zero">Apagar tudo e começar do zero</button></div>`}
 
@@ -705,16 +706,30 @@ function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.tx))throw
 function drvErr(m){const e=new Error(m);e.user=true;return e}
 const drvPing=()=>render();
 function drvZera(){drvTok=null;drvIds={};DRV.email='';DRV.last=null;drvSave();gisLoad()}
-function openGid(){const web=/^https?:$/.test(location.protocol),org=location.origin;
+function openAjuda(){const web=/^https?:$/.test(location.protocol),org=location.origin;
+ dlg.innerHTML=`<form method="dialog"><h3 tabindex="-1" id="hT" style="outline:0">Como conectar o Drive</h3>
+ <p class="mute" style="margin:8px 0 0;font-size:15px">Você faz isso uma vez só e leva uns 10 minutos. É mais fácil pelo computador. No fim, você terá um código, o ID do cliente, para colar aqui no app.</p>
+ <ol class="aj">
+ <li><b>Crie o projeto</b>Abra <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> e entre com a sua conta Google. No topo da página, clique no seletor de projetos e depois em "Novo projeto". Dê o nome Meu Fluxo e clique em "Criar". Confira se ele ficou selecionado no topo.</li>
+ <li><b>Ative o Drive</b>Na busca do topo, digite Google Drive API. Abra o resultado e clique em "Ativar".</li>
+ <li><b>Preencha os dados do app</b>Na busca, digite Google Auth Platform e clique em "Começar". Preencha assim:<ul><li>Nome do app: Meu Fluxo</li><li>E-mail para suporte: o seu</li><li>Público: Externo</li><li>Dados de contato: o seu e-mail</li></ul></li>
+ <li><b>Libere o seu e-mail</b>No menu, abra "Público-alvo". Em "Usuários de teste", adicione o e-mail da conta em que você quer salvar os backups.</li>
+ <li><b>Crie o ID</b>No menu, abra "Clientes" e clique em "Criar cliente". Em tipo, escolha "Aplicativo da Web". Em "Origens JavaScript autorizadas", adicione este endereço:${web?`<span class="org"><code id="hO">${esc(org)}</code><button type="button" class="sm" id="hCp">Copiar</button></span>`:'<span class="org">Abra o app pelo endereço publicado na internet para ver aqui o que copiar.</span>'}Clique em "Criar".</li>
+ <li><b>Cole aqui no app</b>Copie o ID do cliente, que termina em .apps.googleusercontent.com. Volte ao app, toque em "Conectar o Drive", cole o ID e salve.</li>
+ <li><b>Faça o primeiro backup</b>Toque em "Salvar no Drive" e escolha a sua conta. Se o Google avisar que o app não foi verificado, é porque foi você que criou: clique em "Continuar".</li></ol>
+ <p class="note" style="margin-top:16px"><b>Importante:</b> não use a chave secreta. O app só precisa do ID do cliente.</p>
+ <div class="dl-acts"><button class="btn">Fechar</button><button type="button" class="btn pri" id="hG">${gid()?'Ver meu ID':'Conectar o Drive'}</button></div></form>`;
+ $('hG').onclick=openGid;if($('hCp'))$('hCp').onclick=ev=>{const b=ev.target;(navigator.clipboard?navigator.clipboard.writeText(org):Promise.reject()).then(()=>{b.textContent='Copiado'}).catch(()=>{getSelection().selectAllChildren($('hO'));b.textContent='Selecionado: copie'})};
+ showDlg();$('hT').focus({preventScroll:true});dlg.scrollTop=0}
+function openGid(){
  dlg.innerHTML=`<form method="dialog" id="xf"><h3>${gid()?'ID do Google':'Conectar o Drive'}</h3>
  <p class="mute" style="margin:6px 0 0;font-size:14px">Cada pessoa usa o seu. Ele fica salvo neste aparelho e vai junto quando você exporta seus dados. Não fica no arquivo do programa.</p>
  <label for="xI">ID do cliente</label><input id="xI" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(gid())}" placeholder="…apps.googleusercontent.com">
- <details class="src" style="border:0"><summary><span class="l"><span>Como conseguir o ID</span><span class="ar" aria-hidden="true">›</span></span></summary><ol style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px">
- <li>Entre em console.cloud.google.com e crie um projeto.</li><li>Busque "Google Drive API" e toque em Ativar.</li><li>Em "Google Auth Platform", toque em Começar, preencha e escolha Externo.</li><li>Em Clientes, crie um do tipo Aplicativo da Web. Em "Origens JavaScript autorizadas", coloque:<br>${web?`<b style="overflow-wrap:anywhere">${esc(org)}</b>`:'o endereço publicado do app (abra o app por ele para ver aqui)'}</li><li>Em Público-alvo, adicione o seu e-mail em "Usuários de teste".</li><li>Copie o ID do cliente e cole aqui. A chave secreta não é usada.</li></ol></details>
+ <button type="button" class="sm" id="xH" style="margin-top:10px">Como conseguir o ID</button>
  <div class="dl-acts">${gid()?'<button type="button" class="btn danger" id="xD">Desconectar</button>':''}<button type="button" class="btn" id="xC">Cancelar</button><button class="btn pri">Salvar</button></div></form>`;
- $('xC').onclick=()=>dlg.close();if($('xD'))$('xD').onclick=()=>{delete S.gid;drvZera();save();dlg.close();render();toast('Drive desconectado. Os backups continuam lá.')};
+ $('xH').onclick=openAjuda;$('xC').onclick=()=>dlg.close();if($('xD'))$('xD').onclick=()=>{delete S.gid;drvZera();save();dlg.close();render();toast('Drive desconectado. Os backups continuam lá.')};
  $('xf').onsubmit=ev=>{ev.preventDefault();const m=$('xI').value.match(/\d+-[\w-]+\.apps\.googleusercontent\.com/);if(!m)return toast(/GOCSPX/.test($('xI').value)?'Essa é a chave secreta. Cole o ID do cliente.':'Esse ID não parece certo. Ele termina em .apps.googleusercontent.com');
-  if(m[0]!==gid()){S.gid=m[0];drvZera();save()}dlg.close();render();toast('ID salvo. Agora toque em Salvar no Drive')};showDlg()}
+  if(m[0]!==gid()){S.gid=m[0];drvZera();save()}dlg.close();render();toast('ID salvo. Agora toque em Salvar no Drive')};showDlg();dlg.scrollTop=0}
 function gisLoad(){if(!gid()||window.google?.accounts?.oauth2||document.getElementById('gis'))return;const x=document.createElement('script');x.id='gis';x.src='https://accounts.google.com/gsi/client';x.async=true;x.onerror=()=>x.remove();document.head.appendChild(x)}
 function drvToken(trocar){return new Promise((ok,no)=>{
  if(!trocar&&drvTok&&drvTok.exp>Date.now())return ok();
@@ -774,6 +789,7 @@ document.addEventListener('click',ev=>{
  else if(D.go)openMeta(D.go);
  else if(D.pv){pvw=D.pv;render()}
  else if(t.id==='dGid')openGid();
+ else if(t.id==='dAj')openAjuda();
  else if(t.id==='dSave')drvRun('Salvando no Drive…',drvDia);
 
  else if(t.id==='dRest')drvRun('Buscando seus backups…',drvLista);
