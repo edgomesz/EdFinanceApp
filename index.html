@@ -80,7 +80,7 @@ nav button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 3px 0 var(--ac
 </style>
 <nav id="nav"><button data-tab="hoje">Hoje</button><button data-tab="agenda">Agenda</button><button data-tab="hist">Histórico</button><button class="mais" data-tab="painel">Painel</button><button class="mais" data-tab="guardado">Guardado</button><button class="mais" data-tab="ajustes">Ajustes</button></nav>
 <button class="mbt" id="mbt" aria-label="Mais opções" aria-expanded="false" aria-controls="mm"><i></i><i></i><i></i></button>
-<div id="mm"><button data-tab="painel">Painel</button><button data-tab="guardado">Guardado</button><button data-tab="ajustes">Ajustes</button></div>
+<div id="mm"><button data-tab="painel">Painel</button><button data-tab="guardado">Guardado</button><button data-tab="ajustes">Ajustes</button><div id="mdr"><button data-drv="salva">Salvar no Drive</button><button data-drv="traz">Importar do Drive</button></div></div>
 <button class="fab" id="fab">+ Lançar</button>
 <style>
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mute);font-size:12px}
@@ -124,7 +124,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 .mbt,#mm{display:none}
 @media(max-width:640px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{min-height:50px;font-size:13px}nav .mais{display:none}.fab{bottom:calc(66px + env(safe-area-inset-bottom))}.top{padding-right:60px}
 .mbt{display:grid;place-content:center;gap:5px;position:fixed;right:16px;top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;z-index:7;padding:0}.mbt i{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}.mbt.on{border:2px solid var(--acc)}
-#mm.ab{display:grid;position:fixed;right:16px;top:calc(70px + env(safe-area-inset-top));width:190px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;z-index:7}#mm button{min-height:48px;border:0;background:none;text-align:left;padding:0 14px;border-radius:10px;font-size:16px;cursor:pointer}#mm button.on{background:var(--soft);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}}
+#mm.ab{display:grid;position:fixed;right:16px;top:calc(70px + env(safe-area-inset-top));width:190px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;z-index:7}#mm button{min-height:48px;border:0;background:none;text-align:left;padding:0 14px;border-radius:10px;font-size:16px;cursor:pointer}#mdr{display:grid;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}#mm button:disabled{opacity:.5}#mm button.on{background:var(--soft);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}}
 .sub2{margin-top:8px}.sub2 label{border-radius:999px;line-height:1.15;padding:0 6px}.sub2 input:checked+label{background:var(--soft);color:var(--ink);border:2px solid var(--acc);font-weight:600}
 .mth{display:flex;align-items:center;justify-content:space-between;gap:12px}.mth label{display:flex;align-items:center;gap:8px;margin:0;flex:none;cursor:pointer}.mth input{width:44px;height:44px;padding:4px;cursor:pointer}
 .res{margin:10px 0 0;font-size:15px}.res div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.res div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600}
@@ -184,7 +184,7 @@ const fixS=o=>{['cats','sets','places','cards','libs','tx'].forEach(k=>{if(!Arra
  if(Array.isArray(o.goals))o.goals.forEach(g=>{if(o.places.some(p=>p.id===g.id))return;const q=o.places.find(p=>p.id===g.place),br=q&&(!q.cur||q.cur==='BRL'),ini=br?+g.initial||0:0;if(ini)q.initial=+((+q.initial||0)-ini).toFixed(2);o.places.push({id:g.id,name:g.name,color:g.color,type:'Meta',cur:'BRL',initial:ini,date:(q&&q.date)||today(),target:+g.target||0,until:g.date||'',at:g.at});o.tx.forEach(t=>{if(t.goal===g.id){t.place=g.id;delete t.goal;delete t.qty}})});delete o.goals;if(!gidOk(o.gid))delete o.gid;return o};fixS(S);
 let COV=null;
 function save(){COV=null;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Este navegador não deixou salvar. Faça um backup.')}}
-const KEEP=10,DSC='https://www.googleapis.com/auth/drive.file';
+const DSC='https://www.googleapis.com/auth/drive.file';
 let drvBusy='',drvTok=null,drvIds={},DRV={};try{DRV=JSON.parse(localStorage.getItem('meu-fluxo-drive'))||{}}catch(e){}if(!DRV.dev){DRV.dev=uid();try{localStorage.setItem('meu-fluxo-drive',JSON.stringify(DRV))}catch(e){}}
 const mNom=ym=>new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString('pt-BR',{month:'long'});
 let hMode='novos',hM=today().slice(0,7),hQ='',hK='',hC='',tab='hoje',calM=today().slice(0,7),selDay=today(),per='mes',mode='prev',cA=mStart(today()),cB=mEnd(today()),fKind='',fCat='',dnView='cat',cmpA='',cmpB='__guard',yrV=String(new Date().getFullYear()),evP='mes',evO=0,evA=addD(today(),-29),evB=today();
@@ -470,14 +470,14 @@ function rGuardado(){
  <h2>Histórico</h2><div class="card">${ul(hist.slice(0,100).map(hRow),'Nenhuma movimentação ainda.')}</div>`}
 function rAjustes(){
  const y=today().slice(0,4);
- return`<h2>Categorias</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Aqui você cadastra os tipos de gasto e de receita: Almoço, Mercado, Aluguel, Salário, Freelas… Cada lançamento fica numa categoria. O orçamento é opcional (um limite por mês ou por ano para comparar no Painel).</p>${S.cats.length?'':'<p class="empty">Nenhuma categoria ainda.</p>'}<ul class="list">${S.cats.map(c=>{const n=S.tx.filter(t=>t.cat===c.id).length;const spentY=sum(S.tx.filter(t=>t.cat===c.id&&eff(t).startsWith(y)).map(t=>t.amount));return`<li class="it"><span class="dot" style="background:${esc(c.color)}"></span><div class="tx"><b>${esc(c.name)}</b><small>${c.kind==='receita'?'Receita':'Gasto'} · ${n} lançamento${n===1?'':'s'}${+c.budget?` · orçamento ${brl(c.budget)}/${c.per==='ano'?'ano':'mês'}${c.per==='ano'?` (lançado em ${y}: ${brl(spentY)})`:''}`:''}</small></div><button class="sm" data-ec="${c.id}">Editar</button></li>`}).join('')}</ul><button class="btn" data-ec="" style="margin-top:10px">+ Nova categoria</button></div>
+ return`<h2>Backup</h2><div class="card"><p style="margin:0 0 10px">Seus dados ficam só neste aparelho. Salve um backup de vez em quando.</p><div class="acts">${gid()?`<button class="btn pri" id="dSave" data-drv="salva"${drvBusy?' disabled':''}>Salvar no Drive</button><button class="btn" id="dRest" data-drv="traz"${drvBusy?' disabled':''}>Importar do Drive</button>`:'<button class="btn pri" id="dGid">Conectar o Drive</button>'}<button class="btn" id="exp">Exportar arquivo</button><button class="btn" id="imp">Importar arquivo</button></div>
+ <p class="dst">${drvBusy?esc(drvBusy):DRV.email?`Conta do Drive: <b>${esc(DRV.email)}</b>${DRV.last?' · último envio em '+fdt(DRV.last):''}`:gid()?'Pronto para usar. No primeiro envio, o Google pergunta qual conta usar.':'Para salvar no Drive, conecte com o seu próprio ID do Google. É opcional: exportar e importar arquivo funcionam sem isso.'}</p>
+ ${gid()?`<p class="mute" style="font-size:13px;margin:6px 0 0">Salvar atualiza o seu backup no Drive. Importar traz esse backup e troca o que está neste aparelho.</p>`:''}
+ <div class="acts" style="margin-top:14px"><button class="sm" id="cpy">Copiar backup</button><button class="sm" id="pst">Colar backup</button><button class="sm" id="dAj">Como conectar o Drive</button>${gid()&&DRV.email?`<button class="sm" id="dConta"${drvBusy?' disabled':''}>Trocar conta</button>`:''}${gid()?`<button class="sm" id="dGid"${drvBusy?' disabled':''}>ID do Google</button>`:''}</div>
+</div>
+ <h2>Categorias</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Aqui você cadastra os tipos de gasto e de receita: Almoço, Mercado, Aluguel, Salário, Freelas… Cada lançamento fica numa categoria. O orçamento é opcional (um limite por mês ou por ano para comparar no Painel).</p>${S.cats.length?'':'<p class="empty">Nenhuma categoria ainda.</p>'}<ul class="list">${S.cats.map(c=>{const n=S.tx.filter(t=>t.cat===c.id).length;const spentY=sum(S.tx.filter(t=>t.cat===c.id&&eff(t).startsWith(y)).map(t=>t.amount));return`<li class="it"><span class="dot" style="background:${esc(c.color)}"></span><div class="tx"><b>${esc(c.name)}</b><small>${c.kind==='receita'?'Receita':'Gasto'} · ${n} lançamento${n===1?'':'s'}${+c.budget?` · orçamento ${brl(c.budget)}/${c.per==='ano'?'ano':'mês'}${c.per==='ano'?` (lançado em ${y}: ${brl(spentY)})`:''}`:''}</small></div><button class="sm" data-ec="${c.id}">Editar</button></li>`}).join('')}</ul><button class="btn" data-ec="" style="margin-top:10px">+ Nova categoria</button></div>
  <h2>Conjuntos</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Aqui você junta categorias em grupos para ver no Painel. Ex.: "Casa" = Aluguel + Internet + Luz; "Alimentação" = Almoço + Mercado + Lanche.</p>${S.sets.length?`<ul class="list">${S.sets.map(s=>`<li class="it"><span class="dot" style="background:${esc(s.color)}"></span><div class="tx"><b>${esc(s.name)}</b><small>${esc(s.cats.map(c=>cat(c).name).join(', ')||'Sem categorias')}</small></div><button class="sm" data-es="${s.id}">Editar</button></li>`).join('')}</ul>`:'<p class="empty">Nenhum conjunto.</p>'}<button class="btn" data-es="" style="margin-top:10px">+ Novo conjunto</button></div>
  <h2>Cartões de crédito</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Aqui você cadastra o cartão com limite, dia de fechamento e vencimento. Depois, ao lançar um gasto, escolha "Pago com" o cartão: o app mostra o limite usado e monta a fatura.</p>${S.cards.length?`<ul class="list">${S.cards.map(c=>`<li class="it"><span class="dot" style="background:${esc(c.color)}"></span><div class="tx"><b>${esc(c.name)}</b><small>Limite ${brl(c.limit)} · fecha dia ${c.close} · vence dia ${c.due}</small></div><button class="sm" data-ek="${c.id}">Editar</button></li>`).join('')}</ul>`:'<p class="empty">Nenhum cartão.</p>'}<button class="btn" data-ek="" style="margin-top:10px">+ Novo cartão</button></div>
- <h2>Backup</h2><div class="card"><p style="margin:0 0 10px">Seus dados ficam só neste aparelho. Salve um backup de vez em quando.</p><div class="acts">${gid()?`<button class="btn pri" id="dSave"${drvBusy?' disabled':''}>Salvar no Drive</button>`:'<button class="btn pri" id="dGid">Conectar o Drive</button>'}<button class="btn" id="exp">Exportar arquivo</button><button class="btn" id="imp">Importar arquivo</button></div>
- <p class="dst">${drvBusy?esc(drvBusy):DRV.email?`Conta do Drive: <b>${esc(DRV.email)}</b>${DRV.last?' · último envio em '+fdt(DRV.last):''}`:gid()?'Pronto para usar. No primeiro envio, o Google pergunta qual conta usar.':'Para salvar no Drive, conecte com o seu próprio ID do Google. É opcional: exportar e importar arquivo funcionam sem isso.'}</p>
- <p class="mute" style="font-size:13px;margin:6px 0 0">"Salvar no Drive" guarda um arquivo por dia e mantém os ${KEEP} últimos, mais o último de cada mês.</p>
- <div class="acts" style="margin-top:14px">${gid()?`<button class="sm" id="dRest"${drvBusy?' disabled':''}>Restaurar do Drive</button>`:''}<button class="sm" id="cpy">Copiar backup</button><button class="sm" id="dAj">Como conectar o Drive</button>${gid()&&DRV.email?`<button class="sm" id="dConta"${drvBusy?' disabled':''}>Trocar conta</button>`:''}${gid()?`<button class="sm" id="dGid"${drvBusy?' disabled':''}>ID do Google</button>`:''}</div>
- <label for="paste">Ou cole aqui um backup copiado</label><textarea id="paste" rows="3"></textarea><button class="btn" id="pasteGo" style="margin-top:8px">Restaurar do texto colado</button><p class="note">Importar substitui tudo o que está neste aparelho.</p></div>
  <h2>Zona de cuidado</h2><div class="card acts"><button class="btn danger" id="zero">Apagar tudo e começar do zero</button></div>`}
 
 const isHist=t=>isAnt(t)||MOV.includes(t.kind)&&(t.done||(isCard(t)&&t.date<=today()));
@@ -505,7 +505,7 @@ const TITLES={hist:'Histórico',hoje:'Hoje',agenda:'Agenda',painel:'Painel',guar
 function render(){
  $('hdate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('htitle').textContent=TITLES[tab];
  const lb=S.lastBackup?diffD(S.lastBackup,today()):null;$('hbk').textContent=lb===null?'Nenhum backup ainda':lb===0?'Backup feito hoje':`Último backup há ${lb} dia${lb>1?'s':''}`;
- document.querySelectorAll('nav button,#mm button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('mbt').classList.toggle('on',['painel','guardado','ajustes'].includes(tab));
+ document.querySelectorAll('nav button,#mm button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('#mdr button').forEach(b=>b.disabled=!!drvBusy);$('mbt').classList.toggle('on',['painel','guardado','ajustes'].includes(tab));
  $('view').innerHTML=tab==='hoje'?rHoje():tab==='agenda'?rAgenda():tab==='hist'?rHist():tab==='painel'?rPainel():tab==='guardado'?rGuardado():rAjustes();gAnim=false}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
@@ -712,6 +712,8 @@ function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.tx))throw
 function drvErr(m){const e=new Error(m);e.user=true;return e}
 const drvPing=()=>render();
 function drvZera(){drvTok=null;drvIds={};DRV.email='';DRV.last=null;drvSave();gisLoad()}
+function openPaste(){dlg.innerHTML=`<form method="dialog" id="vf"><h3>Colar backup</h3><label for="paste">Cole aqui o texto que você copiou em "Copiar backup"</label><textarea id="paste" rows="5" required></textarea><p class="note">Isso troca tudo o que está neste aparelho.</p><div class="dl-acts"><button type="button" class="btn" id="vC">Cancelar</button><button class="btn pri">Restaurar</button></div></form>`;
+ $('vC').onclick=()=>dlg.close();$('vf').onsubmit=ev=>{ev.preventDefault();if(load($('paste').value.trim()))dlg.close()};showDlg()}
 function openAjuda(){const web=/^https?:$/.test(location.protocol),org=location.origin;
  dlg.innerHTML=`<form method="dialog"><h3 tabindex="-1" id="hT" style="outline:0">Como conectar o Drive</h3>
  <p class="mute" style="margin:8px 0 0;font-size:15px">Você faz isso uma vez só e leva uns 10 minutos. É mais fácil pelo computador. No fim, você terá um código, o ID do cliente, para colar aqui no app.</p>
@@ -756,8 +758,7 @@ const dpasta=async(n,criar)=>{const r=await dfold('Backups Meu Fluxo','',criar);
 async function dput(folder,name,data,id){const meta={name,mimeType:'application/json',appProperties:{dev:DRV.dev,n:String(S.tx.length)},...(id?{}:{parents:[folder]})},B='mf'+uid()+uid();
  const body=`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${data}\r\n--${B}--`;
  await dapi('upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+B},body})}
-async function drodizio(files,re,n,mes){const o=files.filter(f=>re.test(f.name)).sort((a,b)=>a.name<b.name?1:-1),v=o.slice(n).filter(f=>!mes||o.find(x=>x.name.slice(0,14)===f.name.slice(0,14))!==f);for(const f of v)await dapi('drive/v3/files/'+f.id+'?fields=id',{method:'PATCH',headers:JS,body:JSON.stringify({trashed:true})})}
-function pergunta(tit,txt,sim){return new Promise(res=>{dlg.innerHTML=`<form method="dialog"><h3>${esc(tit)}</h3><p>${esc(txt)}</p><div class="dl-acts"><button type="button" class="btn" id="qN">Cancelar</button><button type="button" class="btn pri" id="qS">${esc(sim)}</button></div></form>`;let v=false;const fim=()=>{dlg.removeEventListener('close',fim);res(v)};dlg.addEventListener('close',fim);$('qN').onclick=()=>dlg.close();$('qS').onclick=()=>{v=true;dlg.close()};showDlg()})}
+const ARQ='backup-meu-fluxo.json',ANTES='antes-de-importar.json',RB=/^backup-(meu-fluxo|\d{4}-\d\d-\d\d).*\.json$/,novo=(a,b)=>a.modifiedTime<b.modifiedTime?1:-1;
 const drvSave=()=>{try{localStorage.setItem('meu-fluxo-drive',JSON.stringify(DRV))}catch(e){}};
 async function drvRun(msg,fn,trocar){if(drvBusy)return;
  if(!gid())return openGid();
@@ -766,20 +767,17 @@ async function drvRun(msg,fn,trocar){if(drvBusy)return;
  catch(e){fim=e&&e.user?e.message:'Não deu certo. Nada foi alterado aqui.'}
  drvBusy='';drvPing();if(fim)toast(fim)}
 const feitoDrv=()=>{DRV.last=Date.now();drvSave();S.lastBackup=today();save()};
-async function drvDia(){
- if(!S.tx.length&&!await pergunta('O app está vazio','Não há nenhum lançamento neste aparelho. Salvar um backup vazio mesmo assim?','Salvar vazio'))return'Nada foi salvo.';
- const p=await dpasta('Dia a dia'),nome='backup-'+today()+'.json',fs=await dls(`'${p}' in parents`),f=fs.find(x=>x.name===nome);
- if(f){const n=+(f.appProperties?.n||0),outro=f.appProperties?.dev!==DRV.dev;if((outro||S.tx.length<n/2)&&!await pergunta('Trocar o backup de hoje?',`O backup de hoje no Drive tem ${n} lançamento${n===1?'':'s'}${outro?' e foi feito em outro aparelho':''}. Aqui há ${S.tx.length}. Se continuar, o de hoje será trocado pelo deste aparelho.`,'Trocar'))return'Nada foi salvo.'}
- await dput(p,nome,JSON.stringify(S),f&&f.id);feitoDrv();try{await drodizio(f?fs:[...fs,{name:nome,id:''}],/^backup-\d{4}-\d\d-\d\d\.json$/,KEEP,true)}catch(e){return'Salvo no Drive, mas não consegui tirar os backups antigos.'}return'Salvo no Drive'}
+/* salvar: um arquivo só, sobrescrito a cada vez */
+async function drvDia(){if(!S.tx.length)return'O app está vazio. Não há o que salvar.';
+ const p=await dpasta('Dia a dia'),f=(await dls(`'${p}' in parents`)).filter(x=>x.name===ARQ).sort(novo)[0];await dput(p,ARQ,JSON.stringify(S),f&&f.id);feitoDrv();return`Salvo no Drive (${S.tx.length} lançamentos)`}
 async function drvConta(){return'Conta conectada: '+DRV.email}
-async function drvLista(){const[a,b]=[await dpasta('Dia a dia',false),await dpasta('Meses fechados',false)];const l1=a?await dls(`'${a}' in parents`):[],l2=b?await dls(`'${b}' in parents`):[],ord=(x,y)=>x.modifiedTime<y.modifiedTime?1:-1;
- if(!l1.length&&!l2.length)return'Nenhum backup deste app na conta '+DRV.email;
- const rot=f=>{let m;if(m=f.name.match(/^backup-(\d{4}-\d\d-\d\d)\.json$/))return fd(m[1]);if(m=f.name.match(/^(\d{4}-\d\d)-[^-]+(?:-v(\d+))?\.json$/))return mName(m[1])+(m[2]?' (versão '+m[2]+')':'');if(/^antes-de-restaurar/.test(f.name))return'Cópia feita antes de restaurar';return f.name},row=f=>`<li class="it"><div class="tx"><b>${esc(rot(f))}</b><small>salvo em ${fdt(Date.parse(f.modifiedTime))}${f.appProperties?.n?` · ${esc(f.appProperties.n)} lançamentos`:''}</small></div><button type="button" class="sm" data-rf="${esc(f.id)}">Restaurar</button></li>`;
- dlg.innerHTML=`<form method="dialog"><h3>Restaurar do Drive</h3>${l1.length?`<label style="margin-top:14px">Dia a dia</label><ul class="list">${l1.sort(ord).map(row).join('')}</ul>`:''}${l2.length?`<label style="margin-top:14px">Meses fechados</label><ul class="list">${l2.sort(ord).map(row).join('')}</ul>`:''}<p class="note">Restaurar troca tudo o que está neste aparelho. Antes, o app salva no Drive uma cópia do que está aqui agora.</p><div class="dl-acts"><button class="btn">Fechar</button></div></form>`;
- dlg.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Toque de novo';b.classList.add('pri');return}dlg.close();drvRun('Restaurando…',()=>drvVolta(b.dataset.rf))});showDlg();return''}
-async function drvVolta(id){const txt=await(await dapi('drive/v3/files/'+id+'?alt=media')).text();let o;try{o=JSON.parse(txt)}catch(e){}if(!o||!Array.isArray(o.tx))return'Esse arquivo não é um backup válido. Nada mudou.';
- if(S.tx.length){const p=await dpasta('Dia a dia'),h=new Date(),nm=`antes-de-restaurar-${today()}-${pad(h.getHours())}h${pad(h.getMinutes())}m${pad(h.getSeconds())}.json`;await dput(p,nm,JSON.stringify(S));try{await drodizio(await dls(`'${p}' in parents`),/^antes-de-restaurar-/,3)}catch(e){}}
- return load(txt)?'Backup restaurado':'Esse backup não é válido para esta versão'}
+/* importar: traz o mais recente e, antes, guarda no Drive uma cópia do que estava aqui */
+async function drvTraz(){const p=await dpasta('Dia a dia',false),fs=p?await dls(`'${p}' in parents`):[],f=fs.filter(x=>RB.test(x.name)).sort(novo)[0];
+ if(!f)return'Ainda não há backup na conta '+DRV.email;
+ const txt=await(await dapi('drive/v3/files/'+f.id+'?alt=media')).text();let o;try{o=JSON.parse(txt)}catch(e){}if(!o||!Array.isArray(o.tx))return'O último backup não é válido. Nada mudou aqui.';
+ const sem=x=>JSON.stringify({...x,lastBackup:0});if(sem(o)===sem(S))return'Você já está com a última versão';
+ if(S.tx.length){const c=fs.filter(x=>x.name===ANTES).sort(novo)[0];await dput(p,ANTES,JSON.stringify(S),c&&c.id)}
+ return load(txt)?`Importado: versão de ${fdt(Date.parse(f.modifiedTime))} (${o.tx.length} lançamentos)`:'O último backup não é válido. Nada mudou aqui.'}
 gisLoad();
 let resetArm=0,zeroArm=0,DL=null;try{if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
 function showTip(el){const tip=el&&el.closest&&el.closest('[data-tip]'),ch=tip&&tip.closest('.chart');if(!ch)return;ch.querySelector('.tip').textContent=tip.dataset.tip;
@@ -799,9 +797,9 @@ document.addEventListener('click',ev=>{
  else if(D.pv){pvw=D.pv;render()}
  else if(t.id==='dGid')openGid();
  else if(t.id==='dAj')openAjuda();
- else if(t.id==='dSave')drvRun('Salvando no Drive…',drvDia);
+ else if(D.drv==='salva')drvRun('Salvando no Drive…',drvDia);
 
- else if(t.id==='dRest')drvRun('Buscando seus backups…',drvLista);
+ else if(D.drv==='traz')drvRun('Importando do Drive…',drvTraz);
  else if(t.id==='dConta')drvRun('Trocando de conta…',drvConta,true);
  else if(D.fat)openFat(D.fat);
  else if(D.ant){const[c,due]=D.ant.split('|');openAnt(null,{card:c,due})}
@@ -829,7 +827,7 @@ document.addEventListener('click',ev=>{
   else{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();ok()}catch(e){toast('Não deu para baixar. Use "Copiar backup".')}}}
  else if(t.id==='imp')$('fileIn').click();
  else if(t.id==='cpy'){(navigator.clipboard?navigator.clipboard.writeText(JSON.stringify(S)):Promise.reject()).then(()=>{S.lastBackup=today();save();render();toast('Copiado. Cole no WhatsApp ou numa nota.')}).catch(()=>toast('Não consegui copiar'))}
- else if(t.id==='pasteGo')load($('paste').value);
+ else if(t.id==='pst')openPaste();
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='hQ'){hQ=ev.target.value;const L=$('hList');if(L)L.innerHTML=hMode==='novos'?`<div class="card">${histList()}</div>`:histList()}});
 document.addEventListener('mouseover',ev=>{showTip(ev.target)});
