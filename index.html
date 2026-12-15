@@ -187,7 +187,7 @@ function save(){COV=null;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){
 const DSC='https://www.googleapis.com/auth/drive.file';
 let drvBusy='',drvTok=null,drvIds={},DRV={};try{DRV=JSON.parse(localStorage.getItem('meu-fluxo-drive'))||{}}catch(e){}if(!DRV.dev){DRV.dev=uid();try{localStorage.setItem('meu-fluxo-drive',JSON.stringify(DRV))}catch(e){}}
 const mNom=ym=>new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString('pt-BR',{month:'long'});
-let hMode='novos',hM=today().slice(0,7),hQ='',hK='',hC='',tab='hoje',calM=today().slice(0,7),selDay=today(),per='mes',mode='prev',cA=mStart(today()),cB=mEnd(today()),fKind='',fCat='',dnView='cat',cmpA='',cmpB='__guard',yrV=String(new Date().getFullYear()),evP='mes',evO=0,evA=addD(today(),-29),evB=today();
+let hA=mStart(today()),hB=mEnd(today()),hMode='novos',hM=today().slice(0,7),hQ='',hK='',hC='',tab='hoje',calM=today().slice(0,7),selDay=today(),per='mes',mode='prev',cA=mStart(today()),cB=mEnd(today()),dnView='cat',cmpA='',cmpB='__guard',yrV=String(new Date().getFullYear()),evP='mes',evO=0,evA=addD(today(),-29),evB=today();
 
 const cat=id=>S.cats.find(c=>c.id===id)||{name:'Sem categoria',color:'#9aa0a6',kind:'gasto'};
 const place=id=>S.places.find(p=>p.id===id)||{name:'Lugar removido',color:'#9aa0a6'};
@@ -447,9 +447,7 @@ function rPainel(){
  const sets=S.sets.map(s=>({s,v:setVal(s.id,A)})).sort((x,y)=>y.v-x.v);const smx=Math.max(1,...sets.map(x=>x.v));
  const cats=gCats.map(c=>({c,d:r.cat[c.id]||0,p:all?(r.catP[c.id]||0):0,x:r.catX[c.id]||0,B:budgetFor(c,a,b)})).filter(x=>x.d||x.p||x.B).sort((x,y)=>(y.d+y.p)-(x.d+x.p));const cmx=Math.max(1,...cats.map(x=>Math.max(x.d+x.p,x.B)));
  const end=b.slice(0,7);const months=Array.from({length:12},(_,i)=>addM(end,i-11)).map(m=>{const ma=m+'-01',mb=mEnd(ma),V=view(agg(ma,mb),all);return{m,...(all?addBud(V,ma,mb):V)}});
- let en=r.list.filter(t=>all||pago(t)>0).sort((x,y)=>eff(x)<eff(y)?1:-1);if(fKind)en=en.filter(t=>fKind==='extra'?t.extra:fKind==='cartao'?isCard(t):fKind==='previsto'?!t.done:t.kind===fKind);let fSet=null;if(fCat){fSet=S.sets.find(x=>x.id===fCat);en=en.filter(t=>fSet?fSet.cats.includes(t.cat):t.cat===fCat)}
  const P=[['mes','Este mês'],['passado','Mês passado'],['7','7 dias'],['30','30 dias'],['ano','Este ano'],['custom','Personalizado']];
- const fc=fCat&&!fSet?cat(fCat):null;
  return`${pvSeg()}${!S.tx.length?'<p class="note">O Painel se preenche sozinho com o que você lançar no "+ Lançar".</p>':''}<div class="chips">${P.map(([k,l])=>`<button class="sm${per===k?' on':''}" data-per="${k}">${l}</button>`).join('')}</div>
  ${per==='custom'?`<div class="row2"><div><label for="cA">De</label><input type="date" id="cA" value="${cA}"></div><div><label for="cB">Até</label><input type="date" id="cB" value="${cB}"></div></div>`:''}
  <div class="chips" style="margin-top:10px"><button class="sm${mode==='prev'?' on':''}" data-mode="prev">Tudo (feito + previsto)</button><button class="sm${mode==='real'?' on':''}" data-mode="real">Só o que já aconteceu</button></div>
@@ -462,10 +460,7 @@ function rPainel(){
  <h2>Por conjunto</h2><div class="card">${sets.length?sets.map(x=>`<div class="env"><div class="l"><span><span class="dot" style="background:${esc(x.s.color)}"></span> ${esc(x.s.name)}</span><span class="num">${brl(x.v)}${A.rec?` <small>${pct(x.v/A.rec)} da receita</small>`:''}</span></div><div class="trk"><i style="width:${x.v/smx*100}%;background:${esc(x.s.color)}"></i></div></div>`).join(''):'<p class="empty">Crie conjuntos em Ajustes.</p>'}</div>
  <h2>Por categoria</h2><div class="card">${cats.length?cats.map(x=>`<div class="env"><div class="l"><span><span class="dot" style="background:${esc(x.c.color)}"></span> ${esc(x.c.name)}</span><span class="num">${brl(x.d+x.p)}${x.B?` <small class="${x.d+x.p>x.B?'neg':''}">de ${brl(x.B)} do orçamento</small>`:''}${x.x?` <small class="acc">· ${brl(x.x)} extra</small>`:''}</span></div><div class="trk"><i style="width:${x.d/cmx*100}%;background:var(--ink)"></i><i style="width:${x.p/cmx*100}%;background:var(--mute);opacity:.45"></i>${x.B?`<span class="p" style="left:${Math.min(100,x.B/cmx*100)}%"></span>`:''}</div></div>`).join('')+`<div class="leg"><span style="--c:var(--ink)">Já pago</span>${all?'<span style="--c:#b9bcc1">Previsto</span>':''}<span style="--c:var(--mute)">Traço = orçamento</span></div>`:'<p class="empty">Sem dados no período.</p>'}</div>
  ${fxSection()}
- ${rEvo(months)}
- <h2>Lançamentos</h2><div class="row2"><select id="fKind" aria-label="Filtrar tipo"><option value="">Todos os tipos</option>${[['gasto','Gastos'],['extra','Só extras'],['cartao','Só no cartão'],['previsto','Só previstos'],['receita','Receitas'],['guardar','Guardar'],['retirar','Retirar']].map(([k,l])=>`<option value="${k}"${fKind===k?' selected':''}>${l}</option>`).join('')}</select><select id="fCat" aria-label="Filtrar categoria ou conjunto"><option value="">Todas as categorias</option><optgroup label="Conjuntos">${S.sets.map(s=>`<option value="${s.id}"${fCat===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</optgroup><optgroup label="Categorias">${S.cats.map(c=>`<option value="${c.id}"${fCat===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</optgroup></select></div>
- ${fc&&en.length?`<div class="bulk"><span class="mute" style="font-size:14px">Mover estes ${en.length} lançamentos para</span><select id="bulkTo">${S.cats.filter(c=>c.id!==fc.id&&c.kind===fc.kind).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button class="sm pri" id="bulkGo">Mover</button></div>`:''}
- <div class="card" style="margin-top:10px">${ul(en.slice(0,250).map(t=>txRow(t,1)),'Nenhum lançamento no período.')}${en.length>250?`<p class="mute" style="font-size:13px">Mostrando 250 de ${en.length}. Use os filtros.</p>`:''}</div>`}
+ ${rEvo(months)}`}
 
 /* ---------- Guardado ---------- */
 function rGuardado(){
@@ -501,23 +496,32 @@ function rAjustes(){
 const isHist=t=>isAnt(t)||MOV.includes(t.kind)&&(t.done||(isCard(t)&&t.date<=today()));
 const payTs=t=>t.paidAt||Math.max(t.at||0,pd(t.date).getTime());
 const payDay=t=>t.paidAt?ds(new Date(t.paidAt)):t.date;
-function histItems(){const q=hQ.trim().toLowerCase();return S.tx.filter(t=>isHist(t)&&(!hK||(hK==='extra'?t.extra:hK==='cartao'?isCard(t)||isAnt(t):t.kind===hK))&&(!hC||t.cat===hC)&&(!q||(tName(t)+' '+tWhere(t)).toLowerCase().includes(q)))}
+const hAberto=t=>isAnt(t)||MOV.includes(t.kind),hFut=()=>hMode==='custom'||hMode==='resto';
+const hDia=t=>hFut()&&!t.done?t.date:payDay(t);
+const hRange=()=>hMode==='data'?[hM+'-01',mEnd(hM+'-01')]:hMode==='resto'?[today(),mEnd(today())]:hA<=hB?[hA,hB]:[hB,hA];
+function histItems(){const q=hQ.trim().toLowerCase(),cs=S.sets.find(x=>x.id===hC),it=S.tx.filter(t=>(hFut()?hAberto(t):isHist(t))&&(hMode!=='resto'||!t.done&&!(isCard(t)&&t.date<=today()))&&(!hK||(hK==='extra'?t.extra:hK==='cartao'?isCard(t)||isAnt(t):t.kind===hK))&&(!hC||(cs?cs.cats.includes(t.cat):t.cat===hC))&&(!q||(tName(t)+' '+tWhere(t)).toLowerCase().includes(q)));
+ if(hMode==='novos')return it.sort((a,b)=>payTs(b)-payTs(a));const[a,b]=hRange();return it.filter(t=>{const d=hDia(t);return d>=a&&d<=b}).sort((x,y)=>hDia(x)<hDia(y)?-1:hDia(x)>hDia(y)?1:payTs(x)-payTs(y))}
 const fdt=ms=>new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const pWord=t=>isCard(t)?'comprado':t.kind==='receita'?'recebido':t.kind==='gasto'?'pago':'feito';
 const hInfo=t=>{const a=[];if(t.paidAt)a.push(pWord(t)+' em '+fdt(t.paidAt));if(t.at)a.push('lançado em '+fdt(t.at));if(t.edited)a.push('editado em '+fdt(t.edited));return a.length?' · '+a.join(' · '):''};
 const hRowH=(t,sd)=>txRow(t,sd).replace('</small></div>',esc(hInfo(t))+'</small></div>');
+const hMover=it=>{const c=hC&&S.cats.find(x=>x.id===hC),n=it.filter(t=>t.cat===hC).length,o=c?S.cats.filter(x=>x.id!==c.id&&(x.kind==='receita')===(c.kind==='receita')):[];return c&&n&&o.length&&hMode!=='novos'?`<details class="src" style="border:0"><summary><span class="mute" style="font-size:14px">Mudar a categoria destes ${n} lançamentos <span class="ar" aria-hidden="true">›</span></span></summary><div class="bulk" style="margin:0 0 10px"><select id="bulkTo" aria-label="Nova categoria">${o.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="sm pri" id="bulkGo">Mover</button></div></details>`:''};
 function histList(){const it=histItems();
- if(hMode==='novos'){const g=it.slice().sort((a,b)=>payTs(b)-payTs(a));if(!g.length)return'<p class="empty">Nada pago ainda com esses filtros. Quando você tocar em "Paguei", aparece aqui.</p>';
-  return`<ul class="list">${g.slice(0,200).map(t=>hRowH(t,1)).join('')}</ul>${g.length>200?`<p class="mute" style="font-size:13px">Mostrando 200 de ${g.length}. Use a busca ou "Por data".</p>`:''}`}
- const a=hM+'-01',b=mEnd(a);const mi=it.filter(t=>{const d=payDay(t);return d>=a&&d<=b}).sort((x,y)=>payDay(x)<payDay(y)?-1:payDay(x)>payDay(y)?1:payTs(x)-payTs(y));
- if(!mi.length)return'<p class="empty">Nada pago neste mês com esses filtros.</p>';
- const days=[...new Set(mi.map(payDay))];
- return days.map(d=>{const ts=mi.filter(t=>payDay(t)===d),out=sum(ts.filter(t=>t.kind==='gasto').map(t=>t.amount)),inn=sum(ts.filter(t=>t.kind==='receita').map(t=>t.amount));return`<h3 style="font-size:15px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px"><span>${fdate(d)}${d===today()?' · hoje':''}</span><span class="num mute" style="font-weight:500">${inn?`<span class="pos">+${brl(inn)}</span> · `:''}${out?'−'+brl(out):''}</span></h3><div class="card" style="padding-block:4px">${ul(ts.map(t=>hRowH(t)),'')}</div>`}).join('')}
+ if(hMode==='novos'){if(!it.length)return'<p class="empty">Nada pago ainda com esses filtros. Quando você tocar em "Paguei", aparece aqui.</p>';
+  return`<ul class="list">${it.slice(0,200).map(t=>hRowH(t,1)).join('')}</ul>${it.length>200?`<p class="mute" style="font-size:13px">Mostrando 200 de ${it.length}. Use a busca, "Por data" ou "Personalizado".</p>`:''}`}
+ const resto=hMode==='resto',[a,b]=hRange(),fs=resto&&!hC&&!hQ.trim()&&(!hK||hK==='cartao'||hK==='gasto')?faturas(a,b).filter(f=>!f.quit):[];
+ if(!it.length&&!fs.length)return`<p class="empty">${resto?'Nada a pagar nem a receber até o fim do mês com esses filtros.':hMode==='custom'?'Nada neste período com esses filtros.':'Nada pago neste mês com esses filtros.'}</p>`;
+ /* no resto do mês, compra futura no cartão aparece, mas quem sai da conta é a fatura */
+ const conta=t=>!(resto&&isCard(t)),S1=(k,q)=>sum(q.filter(t=>conta(t)&&t.kind===k).map(t=>t.amount)),vis=it.slice(0,400),days=[...new Set([...vis.map(hDia),...fs.map(f=>f.due)])].sort();
+ const ent=S1('receita',it),gas=S1('gasto',it)+sum(fs.map(f=>f.rest)),gua=S1('guardar',it);
+ const topo=hFut()?`<div class="kp" style="margin-bottom:4px">${kp(resto?'Falta receber':'Receitas',brl(ent),'pos')}${kp(resto?'Falta pagar':'Gastos',brl(gas))}${gua?kp(resto?'Falta guardar':'Guardou',brl(gua)):''}</div>`:'';
+ return topo+hMover(it)+days.map(d=>{const ts=vis.filter(t=>hDia(t)===d),ff=fs.filter(f=>f.due===d),out=S1('gasto',ts)+sum(ff.map(f=>f.rest)),inn=S1('receita',ts);return`<h3 style="font-size:15px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px"><span>${fdate(d)}${d===today()?' · hoje':''}</span><span class="num mute" style="font-weight:500">${inn?`<span class="pos">+${brl(inn)}</span> · `:''}${out?'−'+brl(out):''}</span></h3><div class="card" style="padding-block:4px">${ul([...ff.map(fatRow),...ts.map(t=>hRowH(t))],'')}</div>`}).join('')+(it.length>400?`<p class="mute" style="font-size:13px">Mostrando 400 de ${it.length}. Diminua o período ou use os filtros.</p>`:'')}
 function rHist(){
- return`<div class="chips"><button class="sm${hMode==='novos'?' on':''}" data-hm="novos">Últimos pagos</button><button class="sm${hMode==='data'?' on':''}" data-hm="data">Por data</button></div>
+ return`<div class="chips"><button class="sm${hMode==='novos'?' on':''}" data-hm="novos">Últimos pagos</button><button class="sm${hMode==='data'?' on':''}" data-hm="data">Por data</button><button class="sm${hMode==='resto'?' on':''}" data-hm="resto">Resto do mês</button><button class="sm${hMode==='custom'?' on':''}" data-hm="custom">Personalizado</button></div>
+ ${hMode==='custom'?`<div class="row2"><div><label for="hA">De</label><input type="date" id="hA" value="${hA}"></div><div><label for="hB">Até</label><input type="date" id="hB" value="${hB}"></div></div>`:''}
  <input id="hQ" type="search" placeholder="Buscar: almoço, mercado, salário…" value="${esc(hQ)}" style="margin-top:12px">
- <div class="row2" style="margin-top:8px"><select id="hK" aria-label="Tipo"><option value="">Todos os tipos</option>${[['gasto','Gastos'],['receita','Receitas'],['guardar','Guardar'],['retirar','Retirar'],['antecip','Antecipações'],['extra','Só extras'],['cartao','Só no cartão']].map(([k,l])=>`<option value="${k}"${hK===k?' selected':''}>${l}</option>`).join('')}</select><select id="hC" aria-label="Categoria"><option value="">Todas as categorias</option>${S.cats.map(c=>`<option value="${c.id}"${hC===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
- ${hMode==='data'?`<div class="mnav"><button class="sm" data-hmm="-1" aria-label="Mês anterior" style="min-width:44px">‹</button><h2>${mName(hM)}</h2><button class="sm" data-hmm="1" aria-label="Próximo mês" style="min-width:44px">›</button></div>`:'<p class="mute" style="font-size:13px;margin:10px 0 0">Só o que já foi pago ou recebido, no dia do pagamento, o mais recente primeiro. O que ainda vai acontecer fica em Agenda › Agendados.</p>'}
+ <div class="row2" style="margin-top:8px"><select id="hK" aria-label="Tipo"><option value="">Todos os tipos</option>${[['gasto','Gastos'],['receita','Receitas'],['guardar','Guardar'],['retirar','Retirar'],['antecip','Antecipações'],['extra','Só extras'],['cartao','Só no cartão']].map(([k,l])=>`<option value="${k}"${hK===k?' selected':''}>${l}</option>`).join('')}</select><select id="hC" aria-label="Categoria"><option value="">Todas as categorias</option>${S.sets.length?`<optgroup label="Conjuntos">${S.sets.map(x=>`<option value="${x.id}"${hC===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}${S.cats.map(c=>`<option value="${c.id}"${hC===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+ ${hMode==='data'?`<div class="mnav"><button class="sm" data-hmm="-1" aria-label="Mês anterior" style="min-width:44px">‹</button><h2>${mName(hM)}</h2><button class="sm" data-hmm="1" aria-label="Próximo mês" style="min-width:44px">›</button></div>`:hMode==='resto'?`<p class="mute" style="font-size:13px;margin:10px 0 0">O que ainda falta pagar ou receber de hoje até ${fd(mEnd(today())).slice(0,5)}.</p>`:hMode==='custom'?'<p class="mute" style="font-size:13px;margin:10px 0 0">Tudo do período: o que já foi e o que ainda vai acontecer.</p>':'<p class="mute" style="font-size:13px;margin:10px 0 0">Só o que já foi pago ou recebido, no dia do pagamento, o mais recente primeiro. O que ainda vai acontecer fica em Agenda › Agendados.</p>'}
  <div id="hList" style="margin-top:10px">${hMode==='novos'?`<div class="card">${histList()}</div>`:histList()}</div>`}
 const TITLES={hist:'Histórico',hoje:'Hoje',agenda:'Agenda',painel:'Painel',guardado:'Guardado',ajustes:'Ajustes'};
 function render(){
@@ -653,7 +657,7 @@ function openFat(key){const[cid,due]=key.split('|');const f=faturas(due,due).fin
  <ul class="list">${f.items.slice().sort((x,y)=>x.date<y.date?-1:1).map(t=>`<li class="it"><span class="dot" style="background:${esc(cat(t.cat).color)}"></span><div class="tx"><b>${esc(tName(t))}</b><small>Compra em ${fdate(t.date)} · ${esc(cat(t.cat).name)}</small></div><span class="num">${brl(t.amount)}</span></li>`).join('')}</ul>
  ${f.ants.length?`<label>Antecipações</label><ul class="list">${f.ants.map(t=>`<li class="it"><span class="dot" style="background:${esc(f.c.color)}"></span><div class="tx"><b>${esc(t.desc||'Antecipação')}</b><small>Paga em ${fdate(t.date)}</small></div><span class="num">− ${brl(t.amount)}</span><button type="button" class="sm" data-ea="${t.id}">Editar</button></li>`).join('')}</ul>`:''}
  <div class="res"><div><span>Total de gastos</span><span class="num">${brl(f.amount)}</span></div>${f.ant?`<div><span>Antecipado</span><span class="num">− ${brl(f.ant)}</span></div>`:''}${f.amount-f.ant-f.rest>.004?`<div><span>Pago na fatura</span><span class="num">− ${brl(f.amount-f.ant-f.rest)}</span></div>`:''}<div><span>Falta pagar</span><span class="num">${brl(f.rest)}</span></div></div>
- <p class="note">Para editar ou excluir uma compra, use a lista de lançamentos no Painel (filtro "Só no cartão").</p><div class="dl-acts">${f.quit?'':'<button type="button" class="btn" id="fAnt">Antecipar</button>'}<button class="btn pri">Fechar</button></div></form>`;
+ <p class="note">Para editar ou excluir uma compra, vá em Histórico e use o filtro "Só no cartão".</p><div class="dl-acts">${f.quit?'':'<button type="button" class="btn" id="fAnt">Antecipar</button>'}<button class="btn pri">Fechar</button></div></form>`;
  dlg.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>openAnt(b.dataset.ea));if($('fAnt'))$('fAnt').onclick=()=>openAnt(null,{card:cid,due});showDlg()}
 function openCat(id){const c0=id?S.cats.find(x=>x.id===id):null;
  dlg.innerHTML=`<form method="dialog" id="cf"><h3>${c0?'Editar categoria':'Nova categoria'}</h3>
@@ -837,7 +841,7 @@ document.addEventListener('click',ev=>{
  else if(D.mv)openTx(null,{kind:D.mv,place:D.pl});
  else if(t.id==='fab')openTx();
  else if(t.id==='fxGo'){fetchFx(true);render()}
- else if(t.id==='bulkGo'){const to=$('bulkTo').value,fc=fCat;let n=0;S.tx.forEach(x=>{if(x.cat===fc){const d=eff(x),[a,b]=range();if(d>=a&&d<=b){x.cat=to;n++}}});fCat=to;save();render();toast(n+' lançamentos movidos')}
+ else if(t.id==='bulkGo'){const to=$('bulkTo').value,m=histItems().filter(x=>x.cat===hC);m.forEach(x=>{x.cat=to});hC=to;save();render();toast(m.length+' lançamentos movidos para '+cat(to).name)}
  else if(t.id==='keepDemo'){S.demo=false;save();render()}
  else if(t.id==='zero'){if(!zeroArm){zeroArm=1;t.textContent='Toque de novo para apagar tudo';setTimeout(()=>{zeroArm=0},4000)}else{const g=gid();S=blank();if(g)S.gid=g;save();zeroArm=0;render();toast('Pronto, tudo zerado. Comece pelo + Lançar.')}}
  else if(t.id==='reset'){if(!resetArm){resetArm=1;t.textContent='Toque de novo para confirmar';setTimeout(()=>{resetArm=0},4000)}else{S=seed();save();resetArm=0;render();toast('Dados de exemplo restaurados')}}
@@ -853,8 +857,8 @@ document.addEventListener('mouseover',ev=>{showTip(ev.target)});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.closest('dialog'))return;
  if(t.id==='cA'||t.id==='cB'){if(t.id==='cA')cA=t.value;else cB=t.value;render()}
  else if((t.id==='evA'||t.id==='evB')&&t.value){if(t.id==='evA')evA=t.value;else evB=t.value;render()}
+ else if((t.id==='hA'||t.id==='hB')&&t.value){if(t.id==='hA')hA=t.value;else hB=t.value;render()}
  else if(t.id==='hK'){hK=t.value;render()}else if(t.id==='hC'){hC=t.value;render()}
- else if(t.id==='fKind'){fKind=t.value;render()}else if(t.id==='fCat'){fCat=t.value;render()}
  else if(t.id==='cmpA'){cmpA=t.value;render()}else if(t.id==='cmpB'){cmpB=t.value;render()}
  else if(t.id==='fileIn'&&t.files[0]){const f=new FileReader();f.onload=()=>load(f.result);f.readAsText(t.files[0]);t.value=''}});
 render();setTimeout(()=>fetchFx(false),300);
