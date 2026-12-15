@@ -504,6 +504,9 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on'
 
 /* ---------- formulários ---------- */
 const dlg=$('dlg');
+/* tocar fora da janela fecha; só vale se o toque começou e terminou fora */
+const fora=e=>{if(e.target!==dlg)return false;const b=dlg.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom};let dFora=false;
+dlg.addEventListener('pointerdown',e=>{dFora=fora(e)});dlg.addEventListener('click',e=>{if(dFora&&fora(e))dlg.close();dFora=false});
 const catOpts=(sel,kind)=>S.cats.filter(c=>kind==='receita'?c.kind==='receita':c.kind!=='receita').map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('');
 const plOpts=sel=>S.places.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)}${goal(p.id)?' (meta)':''}</option>`).join('');
 const segH=(name,cur,arr)=>`<div class="seg">${arr.map(([k,l])=>`<input type="radio" name="${name}" id="${name}_${k}" value="${k}"${cur===k?' checked':''}><label for="${name}_${k}">${l}</label>`).join('')}</div>`;
