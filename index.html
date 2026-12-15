@@ -117,7 +117,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 .ev .vl{position:absolute;top:0;bottom:0;width:1px;background:var(--mute);pointer-events:none}.ev .mk{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--s2);border:2px solid var(--card);pointer-events:none}
 .ev7{height:200px}.ev7 .bs i{position:relative;max-width:30px!important;background:var(--s2)}.ev7 .bs i.fut{background:color-mix(in srgb,var(--s2) 45%,var(--card))}.ev7 .bs b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:500;font-style:normal;color:var(--ink);padding-bottom:2px}
 .stk{height:200px;padding-top:18px}.stk .mc{position:relative}.stk .col{display:flex;flex-direction:column-reverse;gap:2px;width:100%;max-width:34px;margin:0 auto;position:relative}.stk .col i{display:block;width:100%;min-height:2px}.stk .col i:nth-last-child(2){border-radius:4px 4px 0 0}.stk .col b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;padding-bottom:2px}
-.src{border-bottom:1px solid var(--line)}.src:last-child{border:0}.src summary{list-style:none;cursor:pointer;padding:12px 0}.src summary::-webkit-details-marker{display:none}.src .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.src .ar{display:inline-block;color:var(--mute);margin-left:6px}.src[open] .ar{transform:rotate(90deg)}.src small{display:block;margin-top:6px}.src ul{list-style:none;margin:0;padding:0 0 12px 18px;font-size:14px}.src li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.src{border-bottom:1px solid var(--line)}.src:last-child{border:0}.src summary{list-style:none;cursor:pointer;padding:12px 0}.src summary::-webkit-details-marker{display:none}.src .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.src .ar{display:inline-block;color:var(--mute);margin-left:6px}.src[open] .ar{transform:rotate(90deg)}.src small{display:block;margin-top:6px}.src ul{list-style:none;margin:0;padding:0 0 12px 18px;font-size:14px}.src ul li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
 .sub2{margin-top:8px}.sub2 label{border-radius:999px;line-height:1.15;padding:0 6px}.sub2 input:checked+label{background:var(--soft);color:var(--ink);border:2px solid var(--acc);font-weight:600}
 .mth{display:flex;align-items:center;justify-content:space-between;gap:12px}.mth label{display:flex;align-items:center;gap:8px;margin:0;flex:none;cursor:pointer}.mth input{width:44px;height:44px;padding:4px;cursor:pointer}
 .res{margin:10px 0 0;font-size:15px}.res div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.res div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600}
@@ -132,9 +132,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 <script>
 (()=>{
 const K='meu-fluxo-v3';
-/* Cole entre as aspas o ID do cliente do Google (termina em .apps.googleusercontent.com).
-   Pode ficar público. A "chave secreta" do cliente NUNCA deve entrar aqui. */
-const DRIVE_CLIENT_ID='';
+/* O ID do cliente do Google não fica neste arquivo: cada pessoa cola o seu em Ajustes > Backup, e ele fica salvo com os dados dela. */
+const gid=()=>S.gid||'';
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],ORD=[1,2,3,4,5,6,0];
 const PAL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
 const pad=n=>String(n).padStart(2,'0');
@@ -173,8 +172,9 @@ function blank(){return{v:3,demo:false,cats:[],sets:[],places:[],cards:[],libs:[
 const seed=blank;
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.tx)){S=seed();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const gidOk=v=>typeof v==='string'&&/^\d+-[\w-]+\.apps\.googleusercontent\.com$/.test(v);
 const fixS=o=>{['cats','sets','places','cards','libs','tx'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.closed||typeof o.closed!=='object')o.closed={};
- if(Array.isArray(o.goals))o.goals.forEach(g=>{if(o.places.some(p=>p.id===g.id))return;const q=o.places.find(p=>p.id===g.place),br=q&&(!q.cur||q.cur==='BRL'),ini=br?+g.initial||0:0;if(ini)q.initial=+((+q.initial||0)-ini).toFixed(2);o.places.push({id:g.id,name:g.name,color:g.color,type:'Meta',cur:'BRL',initial:ini,date:(q&&q.date)||today(),target:+g.target||0,until:g.date||'',at:g.at});o.tx.forEach(t=>{if(t.goal===g.id){t.place=g.id;delete t.goal;delete t.qty}})});delete o.goals;return o};fixS(S);
+ if(Array.isArray(o.goals))o.goals.forEach(g=>{if(o.places.some(p=>p.id===g.id))return;const q=o.places.find(p=>p.id===g.place),br=q&&(!q.cur||q.cur==='BRL'),ini=br?+g.initial||0:0;if(ini)q.initial=+((+q.initial||0)-ini).toFixed(2);o.places.push({id:g.id,name:g.name,color:g.color,type:'Meta',cur:'BRL',initial:ini,date:(q&&q.date)||today(),target:+g.target||0,until:g.date||'',at:g.at});o.tx.forEach(t=>{if(t.goal===g.id){t.place=g.id;delete t.goal;delete t.qty}})});delete o.goals;if(!gidOk(o.gid))delete o.gid;return o};fixS(S);
 let COV=null;
 function save(){COV=null;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Este navegador não deixou salvar. Faça um backup.')}}
 const KEEP=10,DSC='https://www.googleapis.com/auth/drive.file';
@@ -466,10 +466,10 @@ function rAjustes(){
  return`<h2>Categorias</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Aqui você cadastra os tipos de gasto e de receita: Almoço, Mercado, Aluguel, Salário, Freelas… Cada lançamento fica numa categoria. O orçamento é opcional (um limite por mês ou por ano para comparar no Painel).</p>${S.cats.length?'':'<p class="empty">Nenhuma categoria ainda.</p>'}<ul class="list">${S.cats.map(c=>{const n=S.tx.filter(t=>t.cat===c.id).length;const spentY=sum(S.tx.filter(t=>t.cat===c.id&&eff(t).startsWith(y)).map(t=>t.amount));return`<li class="it"><span class="dot" style="background:${esc(c.color)}"></span><div class="tx"><b>${esc(c.name)}</b><small>${c.kind==='receita'?'Receita':'Gasto'} · ${n} lançamento${n===1?'':'s'}${+c.budget?` · orçamento ${brl(c.budget)}/${c.per==='ano'?'ano':'mês'}${c.per==='ano'?` (lançado em ${y}: ${brl(spentY)})`:''}`:''}</small></div><button class="sm" data-ec="${c.id}">Editar</button></li>`}).join('')}</ul><button class="btn" data-ec="" style="margin-top:10px">+ Nova categoria</button></div>
  <h2>Conjuntos</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Aqui você junta categorias em grupos para ver no Painel. Ex.: "Casa" = Aluguel + Internet + Luz; "Alimentação" = Almoço + Mercado + Lanche.</p>${S.sets.length?`<ul class="list">${S.sets.map(s=>`<li class="it"><span class="dot" style="background:${esc(s.color)}"></span><div class="tx"><b>${esc(s.name)}</b><small>${esc(s.cats.map(c=>cat(c).name).join(', ')||'Sem categorias')}</small></div><button class="sm" data-es="${s.id}">Editar</button></li>`).join('')}</ul>`:'<p class="empty">Nenhum conjunto.</p>'}<button class="btn" data-es="" style="margin-top:10px">+ Novo conjunto</button></div>
  <h2>Cartões de crédito</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Aqui você cadastra o cartão com limite, dia de fechamento e vencimento. Depois, ao lançar um gasto, escolha "Pago com" o cartão: o app mostra o limite usado e monta a fatura.</p>${S.cards.length?`<ul class="list">${S.cards.map(c=>`<li class="it"><span class="dot" style="background:${esc(c.color)}"></span><div class="tx"><b>${esc(c.name)}</b><small>Limite ${brl(c.limit)} · fecha dia ${c.close} · vence dia ${c.due}</small></div><button class="sm" data-ek="${c.id}">Editar</button></li>`).join('')}</ul>`:'<p class="empty">Nenhum cartão.</p>'}<button class="btn" data-ek="" style="margin-top:10px">+ Novo cartão</button></div>
- <h2>Backup</h2><div class="card"><p style="margin:0 0 10px">Seus dados ficam só neste aparelho. Salve um backup de vez em quando.</p><div class="acts"><button class="btn pri" id="dSave"${drvBusy?' disabled':''}>Salvar no Drive</button><button class="btn" id="exp">Exportar arquivo</button><button class="btn" id="imp">Importar arquivo</button></div>
- <p class="dst">${drvBusy?esc(drvBusy):DRV.email?`Conta do Drive: <b>${esc(DRV.email)}</b>${DRV.last?' · último envio em '+fdt(DRV.last):''}`:DRIVE_CLIENT_ID?'O backup vai para o Drive da conta Google que você escolher.':'O envio para o Drive ainda não foi ligado neste app.'}</p>
+ <h2>Backup</h2><div class="card"><p style="margin:0 0 10px">Seus dados ficam só neste aparelho. Salve um backup de vez em quando.</p><div class="acts">${gid()?`<button class="btn pri" id="dSave"${drvBusy?' disabled':''}>Salvar no Drive</button>`:'<button class="btn pri" id="dGid">Conectar o Drive</button>'}<button class="btn" id="exp">Exportar arquivo</button><button class="btn" id="imp">Importar arquivo</button></div>
+ <p class="dst">${drvBusy?esc(drvBusy):DRV.email?`Conta do Drive: <b>${esc(DRV.email)}</b>${DRV.last?' · último envio em '+fdt(DRV.last):''}`:gid()?'Pronto para usar. No primeiro envio, o Google pergunta qual conta usar.':'Para salvar no Drive, conecte com o seu próprio ID do Google. É opcional: exportar e importar arquivo funcionam sem isso.'}</p>
  <p class="mute" style="font-size:13px;margin:6px 0 0">"Salvar no Drive" guarda um arquivo por dia e mantém os ${KEEP} últimos, mais o último de cada mês.</p>
- <div class="acts" style="margin-top:14px"><button class="sm" id="dRest"${drvBusy?' disabled':''}>Restaurar do Drive</button><button class="sm" id="cpy">Copiar backup</button>${DRV.email?`<button class="sm" id="dConta"${drvBusy?' disabled':''}>Trocar conta</button>`:''}</div>
+ <div class="acts" style="margin-top:14px">${gid()?`<button class="sm" id="dRest"${drvBusy?' disabled':''}>Restaurar do Drive</button>`:''}<button class="sm" id="cpy">Copiar backup</button>${gid()&&DRV.email?`<button class="sm" id="dConta"${drvBusy?' disabled':''}>Trocar conta</button>`:''}${gid()?`<button class="sm" id="dGid"${drvBusy?' disabled':''}>ID do Google</button>`:''}</div>
  <label for="paste">Ou cole aqui um backup copiado</label><textarea id="paste" rows="3"></textarea><button class="btn" id="pasteGo" style="margin-top:8px">Restaurar do texto colado</button><p class="note">Importar substitui tudo o que está neste aparelho.</p></div>
  <h2>Zona de cuidado</h2><div class="card acts"><button class="btn danger" id="zero">Apagar tudo e começar do zero</button></div>`}
 
@@ -698,17 +698,28 @@ function openCard(id){const c0=id?card(id):null;
  $('kf').onsubmit=ev=>{ev.preventDefault();const n=$('kN').value.trim();if(!n)return;const v={name:n,color:$('kCo').value,limit:money('kL'),close:Math.min(31,Math.max(1,+$('kC').value||1)),due:Math.min(31,Math.max(1,+$('kV').value||1))};if(c0){/* mudou fechamento/vencimento: as antecipações acompanham a fatura */const mv=S.tx.filter(t=>isAnt(t)&&t.card===c0.id).map(t=>[t,S.tx.find(x=>isCard(x)&&x.pay===c0.id&&eff(x)===t.due)]);Object.assign(c0,v);mv.forEach(([t,x])=>{if(x)t.due=eff(x)})}else S.cards.push({id:uid(),...v});save();dlg.close();render();toast('Salvo')};
  dlg.showModal()}
 
-function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.tx))throw 0;S=fixS(o);save();render();toast('Backup restaurado');return true}catch(e){toast('Esse backup não é válido para esta versão');return false}}
+function load(txt){try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.tx))throw 0;const antes=gid();S=fixS(o);if(!S.gid&&antes)S.gid=antes;if(gid()!==antes)drvZera();save();render();toast('Backup restaurado');return true}catch(e){toast('Esse backup não é válido para esta versão');return false}}
 /* ---------- Google Drive ----------
    Cada pessoa entra com a própria conta. A autorização fica só na memória desta página e vence em cerca de 1 hora.
    Permissão usada: drive.file, que só alcança os arquivos criados por este app. */
 function drvErr(m){const e=new Error(m);e.user=true;return e}
 const drvPing=()=>render();
-function gisLoad(){if(!DRIVE_CLIENT_ID||window.google?.accounts?.oauth2||document.getElementById('gis'))return;const x=document.createElement('script');x.id='gis';x.src='https://accounts.google.com/gsi/client';x.async=true;x.onerror=()=>x.remove();document.head.appendChild(x)}
+function drvZera(){drvTok=null;drvIds={};DRV.email='';DRV.last=null;drvSave();gisLoad()}
+function openGid(){const web=/^https?:$/.test(location.protocol),org=location.origin;
+ dlg.innerHTML=`<form method="dialog" id="xf"><h3>${gid()?'ID do Google':'Conectar o Drive'}</h3>
+ <p class="mute" style="margin:6px 0 0;font-size:14px">Cada pessoa usa o seu. Ele fica salvo neste aparelho e vai junto quando você exporta seus dados. Não fica no arquivo do programa.</p>
+ <label for="xI">ID do cliente</label><input id="xI" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(gid())}" placeholder="…apps.googleusercontent.com">
+ <details class="src" style="border:0"><summary><span class="l"><span>Como conseguir o ID</span><span class="ar" aria-hidden="true">›</span></span></summary><ol style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px">
+ <li>Entre em console.cloud.google.com e crie um projeto.</li><li>Busque "Google Drive API" e toque em Ativar.</li><li>Em "Google Auth Platform", toque em Começar, preencha e escolha Externo.</li><li>Em Clientes, crie um do tipo Aplicativo da Web. Em "Origens JavaScript autorizadas", coloque:<br>${web?`<b style="overflow-wrap:anywhere">${esc(org)}</b>`:'o endereço publicado do app (abra o app por ele para ver aqui)'}</li><li>Em Público-alvo, adicione o seu e-mail em "Usuários de teste".</li><li>Copie o ID do cliente e cole aqui. A chave secreta não é usada.</li></ol></details>
+ <div class="dl-acts">${gid()?'<button type="button" class="btn danger" id="xD">Desconectar</button>':''}<button type="button" class="btn" id="xC">Cancelar</button><button class="btn pri">Salvar</button></div></form>`;
+ $('xC').onclick=()=>dlg.close();if($('xD'))$('xD').onclick=()=>{delete S.gid;drvZera();save();dlg.close();render();toast('Drive desconectado. Os backups continuam lá.')};
+ $('xf').onsubmit=ev=>{ev.preventDefault();const m=$('xI').value.match(/\d+-[\w-]+\.apps\.googleusercontent\.com/);if(!m)return toast(/GOCSPX/.test($('xI').value)?'Essa é a chave secreta. Cole o ID do cliente.':'Esse ID não parece certo. Ele termina em .apps.googleusercontent.com');
+  if(m[0]!==gid()){S.gid=m[0];drvZera();save()}dlg.close();render();toast('ID salvo. Agora toque em Salvar no Drive')};showDlg()}
+function gisLoad(){if(!gid()||window.google?.accounts?.oauth2||document.getElementById('gis'))return;const x=document.createElement('script');x.id='gis';x.src='https://accounts.google.com/gsi/client';x.async=true;x.onerror=()=>x.remove();document.head.appendChild(x)}
 function drvToken(trocar){return new Promise((ok,no)=>{
  if(!trocar&&drvTok&&drvTok.exp>Date.now())return ok();
  if(!window.google?.accounts?.oauth2){gisLoad();return no(drvErr('O Google ainda não carregou. Confira a internet e tente de novo.'))}
- const cfg={client_id:DRIVE_CLIENT_ID,scope:DSC,prompt:trocar?'select_account':'',callback:r=>{if(r.error||!r.access_token)return no(drvErr('O Google não autorizou. Nada foi salvo.'));if(!google.accounts.oauth2.hasGrantedAllScopes(r,DSC))return no(drvErr('Faltou marcar a permissão do Drive na janela do Google. Tente de novo.'));if(trocar)drvIds={};drvTok={v:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3-6e4};ok()},
+ const cfg={client_id:gid(),scope:DSC,prompt:trocar?'select_account':'',callback:r=>{if(r.error||!r.access_token)return no(drvErr('O Google não autorizou. Nada foi salvo.'));if(!google.accounts.oauth2.hasGrantedAllScopes(r,DSC))return no(drvErr('Faltou marcar a permissão do Drive na janela do Google. Tente de novo.'));if(trocar)drvIds={};drvTok={v:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3-6e4};ok()},
   error_callback:e=>no(drvErr(e&&e.type==='popup_failed_to_open'?'O navegador bloqueou a janela do Google. Libere os pop-ups deste site.':'Janela do Google fechada. Nada foi salvo.'))};
  if(!trocar&&DRV.email)cfg.login_hint=DRV.email;google.accounts.oauth2.initTokenClient(cfg).requestAccessToken()})}
 async function dapi(path,o={}){let r;try{r=await fetch('https://www.googleapis.com/'+path,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+drvTok.v}})}catch(e){throw drvErr('Sem conexão com o Drive. Nada foi alterado aqui.')}
@@ -728,7 +739,7 @@ async function drodizio(files,re,n,mes){const o=files.filter(f=>re.test(f.name))
 function pergunta(tit,txt,sim){return new Promise(res=>{dlg.innerHTML=`<form method="dialog"><h3>${esc(tit)}</h3><p>${esc(txt)}</p><div class="dl-acts"><button type="button" class="btn" id="qN">Cancelar</button><button type="button" class="btn pri" id="qS">${esc(sim)}</button></div></form>`;let v=false;const fim=()=>{dlg.removeEventListener('close',fim);res(v)};dlg.addEventListener('close',fim);$('qN').onclick=()=>dlg.close();$('qS').onclick=()=>{v=true;dlg.close()};showDlg()})}
 const drvSave=()=>{try{localStorage.setItem('meu-fluxo-drive',JSON.stringify(DRV))}catch(e){}};
 async function drvRun(msg,fn,trocar){if(drvBusy)return;
- if(!DRIVE_CLIENT_ID)return toast('O Drive ainda não foi ligado: falta o ID do cliente do Google no código.');
+ if(!gid())return openGid();
  drvBusy=msg;toast(msg);drvPing();let fim='';
  try{await drvToken(trocar);if(trocar||!DRV.email){const j=await(await dapi('drive/v3/about?fields='+encodeURIComponent('user(emailAddress)'))).json();DRV.email=j.user?.emailAddress||'';if(trocar)DRV.last=null;drvSave()}fim=await fn()}
  catch(e){fim=e&&e.user?e.message:'Não deu certo. Nada foi alterado aqui.'}
@@ -762,6 +773,7 @@ document.addEventListener('click',ev=>{
  else if(D.fpay||D.fundo){const k=D.fpay||D.fundo,[cid,due]=k.split('|');faturas(due,due).filter(f=>f.key===k).forEach(f=>{f.items.forEach(i=>{i.done=!!D.fpay;if(D.fpay)i.paidAt=Date.now();else delete i.paidAt});f.ants.forEach(i=>{if(D.fpay)i.settled=true;else delete i.settled})});save();render();toast(D.fpay?'Fatura paga':'Desfeito')}
  else if(D.go)openMeta(D.go);
  else if(D.pv){pvw=D.pv;render()}
+ else if(t.id==='dGid')openGid();
  else if(t.id==='dSave')drvRun('Salvando no Drive…',drvDia);
 
  else if(t.id==='dRest')drvRun('Buscando seus backups…',drvLista);
@@ -785,7 +797,7 @@ document.addEventListener('click',ev=>{
  else if(t.id==='fxGo'){fetchFx(true);render()}
  else if(t.id==='bulkGo'){const to=$('bulkTo').value,fc=fCat;let n=0;S.tx.forEach(x=>{if(x.cat===fc){const d=eff(x),[a,b]=range();if(d>=a&&d<=b){x.cat=to;n++}}});fCat=to;save();render();toast(n+' lançamentos movidos')}
  else if(t.id==='keepDemo'){S.demo=false;save();render()}
- else if(t.id==='zero'){if(!zeroArm){zeroArm=1;t.textContent='Toque de novo para apagar tudo';setTimeout(()=>{zeroArm=0},4000)}else{S=blank();save();zeroArm=0;render();toast('Pronto, tudo zerado. Comece pelo + Lançar.')}}
+ else if(t.id==='zero'){if(!zeroArm){zeroArm=1;t.textContent='Toque de novo para apagar tudo';setTimeout(()=>{zeroArm=0},4000)}else{const g=gid();S=blank();if(g)S.gid=g;save();zeroArm=0;render();toast('Pronto, tudo zerado. Comece pelo + Lançar.')}}
  else if(t.id==='reset'){if(!resetArm){resetArm=1;t.textContent='Toque de novo para confirmar';setTimeout(()=>{resetArm=0},4000)}else{S=seed();save();resetArm=0;render();toast('Dados de exemplo restaurados')}}
  else if(t.id==='exp'){const fn='backup-meu-fluxo-'+today()+'.json',data=JSON.stringify(S);const ok=()=>{S.lastBackup=today();save();render();toast('Backup baixado')};
   if(DL){DL.save({filename:fn,data}).then(ok).catch(e=>toast(e&&e.code==='declined'?'Download cancelado':'Não deu para baixar aqui. Use "Copiar backup".'))}
