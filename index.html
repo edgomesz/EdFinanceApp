@@ -78,7 +78,9 @@ nav button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 3px 0 var(--ac
 .xl{display:flex;justify-content:space-between;font-size:12px;margin-top:4px}
 .cmp{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:10px 0 6px;gap:2px}.cmp i{display:block;height:100%}
 </style>
-<nav id="nav"><button data-tab="hoje">Hoje</button><button data-tab="agenda">Agenda</button><button data-tab="hist">Histórico</button><button data-tab="painel">Painel</button><button data-tab="guardado">Guardado</button><button data-tab="ajustes">Ajustes</button></nav>
+<nav id="nav"><button data-tab="hoje">Hoje</button><button data-tab="agenda">Agenda</button><button data-tab="hist">Histórico</button><button class="mais" data-tab="painel">Painel</button><button class="mais" data-tab="guardado">Guardado</button><button class="mais" data-tab="ajustes">Ajustes</button></nav>
+<button class="mbt" id="mbt" aria-label="Mais opções" aria-expanded="false" aria-controls="mm"><i></i><i></i><i></i></button>
+<div id="mm"><button data-tab="painel">Painel</button><button data-tab="guardado">Guardado</button><button data-tab="ajustes">Ajustes</button></div>
 <button class="fab" id="fab">+ Lançar</button>
 <style>
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mute);font-size:12px}
@@ -119,6 +121,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 .stk{height:200px;padding-top:18px}.stk .mc{position:relative}.stk .col{display:flex;flex-direction:column-reverse;gap:2px;width:100%;max-width:34px;margin:0 auto;position:relative}.stk .col i{display:block;width:100%;min-height:2px}.stk .col i:nth-last-child(2){border-radius:4px 4px 0 0}.stk .col b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;padding-bottom:2px}
 .src{border-bottom:1px solid var(--line)}.src:last-child{border:0}.src summary{list-style:none;cursor:pointer;padding:12px 0}.src summary::-webkit-details-marker{display:none}.src .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.src .ar{display:inline-block;color:var(--mute);margin-left:6px}.src[open] .ar{transform:rotate(90deg)}.src small{display:block;margin-top:6px}.src ul{list-style:none;margin:0;padding:0 0 12px 18px;font-size:14px}.src ul li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
 .aj{margin:14px 0 0;padding:0;list-style:none;counter-reset:p;display:grid;gap:16px}.aj>li{counter-increment:p;padding-left:38px;position:relative;font-size:15px}.aj>li::before{content:counter(p);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}.aj>li>b{display:block;margin-bottom:2px}.aj ul{margin:4px 0 0;padding-left:18px}.aj a{color:inherit;text-underline-offset:3px}.org{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;background:var(--soft);border-radius:10px;padding:8px 12px}.org code{flex:1 1 160px;font:500 14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.org .sm{background:var(--card)}
+.mbt,#mm{display:none}
+@media(max-width:640px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{min-height:50px;font-size:13px}nav .mais{display:none}.fab{bottom:calc(66px + env(safe-area-inset-bottom))}.top{padding-right:60px}
+.mbt{display:grid;place-content:center;gap:5px;position:fixed;right:16px;top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;z-index:7;padding:0}.mbt i{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}.mbt.on{border:2px solid var(--acc)}
+#mm.ab{display:grid;position:fixed;right:16px;top:calc(70px + env(safe-area-inset-top));width:190px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;z-index:7}#mm button{min-height:48px;border:0;background:none;text-align:left;padding:0 14px;border-radius:10px;font-size:16px;cursor:pointer}#mm button.on{background:var(--soft);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}}
 .sub2{margin-top:8px}.sub2 label{border-radius:999px;line-height:1.15;padding:0 6px}.sub2 input:checked+label{background:var(--soft);color:var(--ink);border:2px solid var(--acc);font-weight:600}
 .mth{display:flex;align-items:center;justify-content:space-between;gap:12px}.mth label{display:flex;align-items:center;gap:8px;margin:0;flex:none;cursor:pointer}.mth input{width:44px;height:44px;padding:4px;cursor:pointer}
 .res{margin:10px 0 0;font-size:15px}.res div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.res div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600}
@@ -499,7 +505,7 @@ const TITLES={hist:'Histórico',hoje:'Hoje',agenda:'Agenda',painel:'Painel',guar
 function render(){
  $('hdate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('htitle').textContent=TITLES[tab];
  const lb=S.lastBackup?diffD(S.lastBackup,today()):null;$('hbk').textContent=lb===null?'Nenhum backup ainda':lb===0?'Backup feito hoje':`Último backup há ${lb} dia${lb>1?'s':''}`;
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ document.querySelectorAll('nav button,#mm button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('mbt').classList.toggle('on',['painel','guardado','ajustes'].includes(tab));
  $('view').innerHTML=tab==='hoje'?rHoje():tab==='agenda'?rAgenda():tab==='hist'?rHist():tab==='painel'?rPainel():tab==='guardado'?rGuardado():rAjustes();gAnim=false}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
@@ -716,7 +722,7 @@ function openAjuda(){const web=/^https?:$/.test(location.protocol),org=location.
  <li><b>Libere o seu e-mail</b>No menu, abra "Público-alvo". Em "Usuários de teste", adicione o e-mail da conta em que você quer salvar os backups.</li>
  <li><b>Crie o ID</b>No menu, abra "Clientes" e clique em "Criar cliente". Em tipo, escolha "Aplicativo da Web". Em "Origens JavaScript autorizadas", adicione este endereço:${web?`<span class="org"><code id="hO">${esc(org)}</code><button type="button" class="sm" id="hCp">Copiar</button></span>`:'<span class="org">Abra o app pelo endereço publicado na internet para ver aqui o que copiar.</span>'}Clique em "Criar".</li>
  <li><b>Cole aqui no app</b>Copie o ID do cliente, que termina em .apps.googleusercontent.com. Volte ao app, toque em "Conectar o Drive", cole o ID e salve.</li>
- <li><b>Faça o primeiro backup</b>Toque em "Salvar no Drive" e escolha a sua conta. Se o Google avisar que o app não foi verificado, é porque foi você que criou: clique em "Continuar".</li></ol>
+ <li><b>Faça o primeiro backup</b>Toque em "Salvar no Drive" e escolha a sua conta. Se o Google avisar que o app não foi verificado, é porque foi você que criou: clique em "Continuar". Esse aviso volta mais ou menos uma vez por semana; é só continuar de novo, sem voltar ao Google Cloud.</li></ol>
  <p class="note" style="margin-top:16px"><b>Importante:</b> não use a chave secreta. O app só precisa do ID do cliente.</p>
  <div class="dl-acts"><button class="btn">Fechar</button><button type="button" class="btn pri" id="hG">${gid()?'Ver meu ID':'Conectar o Drive'}</button></div></form>`;
  $('hG').onclick=openGid;if($('hCp'))$('hCp').onclick=ev=>{const b=ev.target;(navigator.clipboard?navigator.clipboard.writeText(org):Promise.reject()).then(()=>{b.textContent='Copiado'}).catch(()=>{getSelection().selectAllChildren($('hO'));b.textContent='Selecionado: copie'})};
@@ -779,7 +785,10 @@ let resetArm=0,zeroArm=0,DL=null;try{if(window.claude&&typeof claude.use==='func
 function showTip(el){const tip=el&&el.closest&&el.closest('[data-tip]'),ch=tip&&tip.closest('.chart');if(!ch)return;ch.querySelector('.tip').textContent=tip.dataset.tip;
  if(tip.dataset.x){const m=ch.querySelector('.mk'),l=ch.querySelector('.vl');m.hidden=l.hidden=false;m.style.left=l.style.left=tip.dataset.x+'%';m.style.top=tip.dataset.y+'%'}}
 document.addEventListener('pointermove',ev=>{if(ev.target.closest&&ev.target.closest('.ev'))showTip(document.elementFromPoint(ev.clientX,ev.clientY))});
+const menu=a=>{$('mm').classList.toggle('ab',a);$('mbt').setAttribute('aria-expanded',a)};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')menu(false)});
 document.addEventListener('click',ev=>{
+ menu(!!ev.target.closest('#mbt')&&!$('mm').classList.contains('ab'));
  showTip(ev.target)
  const t=ev.target.closest('button');if(!t||t.closest('dialog'))return;const D=t.dataset;
  if(D.tab){tab=D.tab;gAnim=true;render();scrollTo(0,0)}
