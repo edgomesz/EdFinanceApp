@@ -128,6 +128,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 .sub2{margin-top:8px}.sub2 label{border-radius:999px;line-height:1.15;padding:0 6px}.sub2 input:checked+label{background:var(--soft);color:var(--ink);border:2px solid var(--acc);font-weight:600}
 .mth{display:flex;align-items:center;justify-content:space-between;gap:12px}.mth label{display:flex;align-items:center;gap:8px;margin:0;flex:none;cursor:pointer}.mth input{width:44px;height:44px;padding:4px;cursor:pointer}
 .res{margin:10px 0 0;font-size:15px}.res div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.res div:last-child{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600}
+.lixo{display:inline-flex;align-items:center;justify-content:center;width:40px;padding:0}.sim{background:var(--pos);color:var(--card);border-color:var(--pos);font-weight:600}
 .danger{border-color:var(--neg);color:var(--neg)}
 .goal{border-bottom:1px solid var(--line)}.goal:last-child{border:0}
 .gh{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 0;cursor:pointer}
@@ -253,7 +254,9 @@ const tName=t=>t.desc||(isAnt(t)?'Antecipação · '+(card(t.card)||{name:'cart�
 /* não gastou nada e devolveu o planejado: lançamento de valor zero, só com a devolução */
 const semGasto=t=>t.kind==='gasto'&&!(+t.amount>0)&&+t.lib>0;
 const verb=t=>t.kind==='receita'?'Recebi':t.kind==='guardar'?'Guardei':t.kind==='retirar'?'Retirei':'Paguei';
-function txRow(t,showDate){return`<li class="it"><span class="dot" style="background:${esc(tColor(t))}"></span><div class="tx"><b>${esc(tName(t))}</b><small>${showDate?fdate(t.date)+' · ':''}${esc(tWhere(t))}${t.series?' · ↻':''}${+t.lib>0?` · <span class="pos">${brl(t.lib)} devolvido ao saldo</span>`:''}</small></div>${t.extra?'<span class="tag x">extra</span>':''}${isCard(t)?'<span class="tag">cartão</span>':isAnt(t)?'<span class="tag">antecipação</span>':''}<span class="num ${t.kind==='receita'||semGasto(t)?'pos':''}">${KL[t.kind]||''}${brl(t.amount)}</span><span class="acts">${isCard(t)||isAnt(t)||semGasto(t)?'':t.done?`<span class="done-ok">✓ ${t.kind==='receita'?'recebido':'feito'}</span><button class="sm" data-undo="${t.id}">desfazer</button>`:`<button class="sm pri" data-done="${t.id}">${verb(t)}</button>`}<button class="sm" data-et="${t.id}">Editar</button></span></li>`}
+/* hist: no Histórico, sem avisos de feito/recebido e com a lixeira no lugar do desfazer */
+const LIXO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+function txRow(t,showDate,hist){const lx=hist&&t.done&&!isCard(t)&&!isAnt(t)&&!semGasto(t);return`<li class="it"><span class="dot" style="background:${esc(tColor(t))}"></span><div class="tx"><b>${esc(tName(t))}</b><small>${showDate?fdate(t.date)+' · ':''}${esc(tWhere(t))}${t.series?' · ↻':''}${+t.lib>0?` · <span class="pos">${brl(t.lib)} devolvido ao saldo</span>`:''}</small></div>${t.extra?'<span class="tag x">extra</span>':''}${isCard(t)?'<span class="tag">cartão</span>':isAnt(t)?'<span class="tag">antecipação</span>':''}<span class="num ${t.kind==='receita'||semGasto(t)?'pos':''}">${KL[t.kind]||''}${brl(t.amount)}</span><span class="acts">${isCard(t)||isAnt(t)||semGasto(t)||lx?'':t.done?`<span class="done-ok">✓ ${t.kind==='receita'?'recebido':'feito'}</span><button class="sm" data-undo="${t.id}">desfazer</button>`:`<button class="sm pri" data-done="${t.id}">${verb(t)}</button>`}<button class="sm" data-et="${t.id}">Editar</button>${lx?`<button class="sm lixo" data-del="${t.id}" aria-label="Apagar ${esc(tName(t))}" title="Apagar">${LIXO}</button>`:''}</span></li>`}
 function fatRow(f){return`<li class="it"><span class="dot" style="background:${esc(f.c.color)}"></span><div class="tx"><b>Fatura ${esc(f.c.name)}</b><small>Vence ${fdate(f.due)} · ${f.items.length} compra${f.items.length>1?'s':''}${f.ant?` · gastos ${brl(f.amount)} · antecipado ${brl(f.ant)}`:''}</small></div><span class="num">${f.ant&&!f.quit?'<small>falta</small> ':''}${brl(f.quit?f.amount:f.rest)}</span><span class="acts">${f.quit&&!f.done?'<span class="done-ok">✓ quitada com antecipações</span>':f.done?`<span class="done-ok">✓ paga</span><button class="sm" data-fundo="${esc(f.key)}">desfazer</button>`:`<button class="sm pri" data-fpay="${esc(f.key)}">Paguei a fatura</button><button class="sm" data-ant="${esc(f.key)}">Antecipar</button>`}<button class="sm" data-fat="${esc(f.key)}">Ver compras</button></span></li>`}
 const ul=(items,t)=>items.length?`<ul class="list">${items.join('')}</ul>`:`<p class="empty">${t}</p>`;
 const kp=(l,v,cls='')=>`<div class="card"><small>${l}</small><b class="num ${cls}">${v}</b></div>`;
@@ -506,7 +509,7 @@ function histItems(){const q=hQ.trim().toLowerCase(),cs=S.sets.find(x=>x.id===hC
 const fdt=ms=>new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const pWord=t=>semGasto(t)?'devolvido':isCard(t)?'comprado':t.kind==='receita'?'recebido':t.kind==='gasto'?'pago':'feito';
 const hInfo=t=>{const a=[];if(t.paidAt)a.push(pWord(t)+' em '+fdt(t.paidAt));if(t.at)a.push('lançado em '+fdt(t.at));if(t.edited)a.push('editado em '+fdt(t.edited));return a.length?' · '+a.join(' · '):''};
-const hRowH=(t,sd)=>txRow(t,sd).replace('</small></div>',esc(hInfo(t))+'</small></div>');
+const hRowH=(t,sd)=>txRow(t,sd,1).replace('</small></div>',esc(hInfo(t))+'</small></div>');
 const hMover=it=>{const c=hC&&S.cats.find(x=>x.id===hC),n=it.filter(t=>t.cat===hC).length,o=c?S.cats.filter(x=>x.id!==c.id&&(x.kind==='receita')===(c.kind==='receita')):[];return c&&n&&o.length&&hMode!=='novos'?`<details class="src" style="border:0"><summary><span class="mute" style="font-size:14px">Mudar a categoria destes ${n} lançamentos <span class="ar" aria-hidden="true">›</span></span></summary><div class="bulk" style="margin:0 0 10px"><select id="bulkTo" aria-label="Nova categoria">${o.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="sm pri" id="bulkGo">Mover</button></div></details>`:''};
 function histList(){const it=histItems();
  if(hMode==='novos'){if(!it.length)return'<p class="empty">Nada pago ainda com esses filtros. Quando você tocar em "Paguei", aparece aqui.</p>';
@@ -646,6 +649,10 @@ function openLib(cid){const c=S.cats.find(x=>x.id===cid),m=today().slice(0,7),mx
  <div class="dl-acts"><button type="button" class="btn" id="lC">Cancelar</button><button class="btn pri">Devolver</button></div></form>`;
  $('lC').onclick=()=>dlg.close();dlg.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{S.libs=S.libs.filter(l=>l.id!==b.dataset.ld);save();render();openLib(cid);toast('Desfeito')});
  $('lf').onsubmit=ev=>{ev.preventDefault();const v=money('lV');if(!(v>0))return toast('Informe um valor');if(v>mx+.004)return toast('Só dá para devolver até '+brl(mx));S.libs.push({id:uid(),cat:cid,m,v,d:today()});save();dlg.close();render();toast(brl(v)+' de volta ao saldo livre')};showDlg()}
+function askApagar(id){const t=S.tx.find(x=>x.id===id);if(!t)return;
+ dlg.innerHTML=`<form method="dialog" id="qf"><h3>Deseja realmente apagar?</h3><p class="mute" style="margin:8px 0 0">${esc(tName(t))} · ${fd(t.date)} · <span class="num">${brl(t.amount)}</span>${t.series?'<br>Só este. Os outros da repetição continuam.':''}</p>
+ <div class="dl-acts"><button type="button" class="btn" id="qN" autofocus>Não</button><button type="button" class="btn sim" id="qS">Sim, apagar</button></div></form>`;
+ $('qN').onclick=()=>dlg.close();$('qS').onclick=()=>{S.tx=S.tx.filter(x=>x.id!==id);save();dlg.close();render();toast('Apagado')};showDlg()}
 function askDel(t0){
  const n=S.tx.filter(x=>x.series===t0.series&&x.date>=t0.date).length;
  dlg.innerHTML=`<form method="dialog"><h3>Excluir lançamento repetido</h3><p class="mute">"${esc(tName(t0))}" de ${fd(t0.date)} faz parte de uma repetição.</p>
@@ -815,6 +822,7 @@ document.addEventListener('click',ev=>{
  const t=ev.target.closest('button');if(!t||t.closest('dialog'))return;const D=t.dataset;
  if(D.tab){tab=D.tab;gAnim=true;render();scrollTo(0,0)}
  else if(D.done){const x=S.tx.find(y=>y.id===D.done);if(x){x.done=true;x.paidAt=Date.now();if(x.date>today())x.date=today();save();render();const g=goal(x.place),i=g&&gInfo(g);toast(g?(i.ok?`Meta batida: ${g.name}!`:`Feito. ${g.name}: ${gPct(i)} da meta`):'Feito. Valor diferente? Toque em Editar.')}}
+ else if(D.del)askApagar(D.del);
  else if(D.undo){const x=S.tx.find(y=>y.id===D.undo);if(x){x.done=false;delete x.paidAt;save();render()}}
  else if(D.fpay||D.fundo){const k=D.fpay||D.fundo,[cid,due]=k.split('|');faturas(due,due).filter(f=>f.key===k).forEach(f=>{f.items.forEach(i=>{i.done=!!D.fpay;if(D.fpay)i.paidAt=Date.now();else delete i.paidAt});f.ants.forEach(i=>{if(D.fpay)i.settled=true;else delete i.settled})});save();render();toast(D.fpay?'Fatura paga':'Desfeito')}
  else if(D.go)openMeta(D.go);
