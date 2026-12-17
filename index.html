@@ -217,10 +217,12 @@ function faturas(a,b){const g={};S.tx.forEach(t=>{if(!isCard(t))return;const c=c
  return Object.values(g).map(f=>{const ants=S.tx.filter(t=>isAnt(t)&&t.card===f.c.id&&t.due===f.due).sort((x,y)=>x.date<y.date?-1:1),rest=+sum(f.items.map(falta)).toFixed(2),done=f.items.every(t=>t.done);return{...f,amount:+sum(f.items.map(t=>t.amount)).toFixed(2),ants,ant:+sum(ants.map(t=>t.amount)).toFixed(2),rest,done,quit:done||rest<.005}}).sort((x,y)=>x.due<y.due?-1:1)}
 const cardUsed=c=>+sum(S.tx.filter(t=>isCard(t)&&t.pay===c.id&&!t.done).map(falta)).toFixed(2);
 const MOV=['gasto','receita','guardar','retirar'];
-function agg(a,b){
+/* compra: conta o cartão no dia da compra (o que gastei); eff: no vencimento da fatura (o que saiu da conta) */
+const compra=t=>t.date;
+function agg(a,b,dt=eff){
  const r={rec:0,gas:0,gua:0,ret:0,recP:0,gasP:0,guaP:0,retP:0,ext:0,extP:0,cat:{},catP:{},catX:{},list:[]};const add=(o,k,v)=>o[k]=(o[k]||0)+v;
- S.tx.forEach(t=>{if(!MOV.includes(t.kind))return;const d=eff(t);if(d<a||d>b)return;r.list.push(t);const v=+t.amount||0,K={gasto:'gas',receita:'rec',guardar:'gua',retirar:'ret'}[t.kind];
-  const p=pago(t);r[K]+=p;r[K+'P']+=v-p;
+ S.tx.forEach(t=>{if(!MOV.includes(t.kind))return;const d=dt(t);if(d<a||d>b)return;r.list.push(t);const v=+t.amount||0,K={gasto:'gas',receita:'rec',guardar:'gua',retirar:'ret'}[t.kind];
+  const p=dt===compra&&isCard(t)&&t.date<=today()?v:pago(t);r[K]+=p;r[K+'P']+=v-p;
   if(t.kind==='gasto'||t.kind==='receita'){add(r.cat,t.cat,p);add(r.catP,t.cat,v-p);if(t.kind==='gasto'&&t.extra){add(r.catX,t.cat,v);r.ext+=p;r.extP+=v-p}}});
  return r}
 function view(r,all){const rec=r.rec+(all?r.recP:0),gas=r.gas+(all?r.gasP:0),gua=r.gua+(all?r.guaP:0),ret=r.ret+(all?r.retP:0);const cat={};
@@ -244,15 +246,15 @@ async function fetchFx(force){const curs=[...new Set(S.places.map(pcur).filter(c
    Object.entries(j.rates||{}).forEach(([d,o])=>{if(o&&+o.BRL>0)h[d]=+o.BRL});S.rateHist[c]=h;const last=Object.keys(h).sort().at(-1);if(last)S.rates[c]={d:last,v:h[last]}}
   S.fxAt=Date.now();save()}catch(e){fxErr='Não consegui buscar a cotação agora (sem internet, ou esta página não permite). Usando a última conhecida ou a cotação manual.'}
  fxBusy=false;if(tab==='guardado'||tab==='painel')render()}
-const catSpent=(cid,a,b)=>{const all=S.tx.filter(x=>x.kind==='gasto'&&x.cat===cid&&eff(x)>=a&&eff(x)<=b),E=isExt(cid),ts=all.filter(x=>E||!x.extra);return{used:sum(ts.map(pago)),prev:sum(ts.map(falta)),ext:E?0:sum(all.filter(x=>x.extra).map(x=>x.amount))}};
+const catSpent=(cid,a,b,dt=eff)=>{const all=S.tx.filter(x=>x.kind==='gasto'&&x.cat===cid&&dt(x)>=a&&dt(x)<=b),E=isExt(cid),ts=all.filter(x=>E||!x.extra);return{used:sum(ts.map(pago)),prev:sum(ts.map(falta)),ext:E?0:sum(all.filter(x=>x.extra).map(x=>x.amount))}};
 /* parte do orçamento do mês que não vai ser usada e volta para o saldo livre; o orçamento da categoria não muda */
-const libOf=(cid,a,b)=>sum(S.tx.filter(x=>+x.lib>0&&x.kind==='gasto'&&x.cat===cid&&(!x.extra||isExt(cid))&&eff(x)>=a&&eff(x)<=b).map(x=>x.lib))+sum(S.libs.filter(l=>l.cat===cid&&l.m>=a.slice(0,7)&&l.m<=b.slice(0,7)).map(l=>l.v));
+const libOf=(cid,a,b,dt=eff)=>sum(S.tx.filter(x=>+x.lib>0&&x.kind==='gasto'&&x.cat===cid&&(!x.extra||isExt(cid))&&dt(x)>=a&&dt(x)<=b).map(x=>x.lib))+sum(S.libs.filter(l=>l.cat===cid&&l.m>=a.slice(0,7)&&l.m<=b.slice(0,7)).map(l=>l.v));
 const temBud=c=>!!c&&c.kind!=='receita'&&+c.budget>0&&c.per!=='ano';
 function libMax(c,m,fora){const a=m+'-01',b=mEnd(a),{used,prev}=catSpent(c.id,a,b);let v=+c.budget-used-prev-libOf(c.id,a,b);if(fora&&fora.cat===c.id&&eff(fora)>=a&&eff(fora)<=b&&(!fora.extra||isExt(c.id)))v+=(+fora.amount||0)+(+fora.lib||0);return Math.max(0,+v.toFixed(2))}
 function budInfo(c){const t=today(),[a,b]=c.per==='ano'?[t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31']:[mStart(t),mEnd(t)],B=+c.budget||0,{used,prev,ext}=catSpent(c.id,a,b);const lib=c.per==='ano'?0:libOf(c.id,a,b);return{c,B,used,prev,ext,lib,rest:Math.max(0,B-used-prev-lib),over:Math.max(0,used+prev-B),a,b}}
 const mBudCats=()=>S.cats.filter(c=>!c.arq&&c.kind!=='receita'&&+c.budget>0&&c.per!=='ano');
-function budRest(a,b){const r={total:0,cat:{}},cur=today().slice(0,7);for(let m=a.slice(0,7);m<=b.slice(0,7);m=addM(m,1)){const ma=m+'-01',mb=mEnd(ma);if(ma<a||mb>b||m<cur)continue;mBudCats().forEach(c=>{const{used,prev}=catSpent(c.id,ma,mb),v=Math.max(0,+c.budget-used-prev-libOf(c.id,ma,mb));r.total+=v;r.cat[c.id]=(r.cat[c.id]||0)+v})}return r}
-function addBud(V,a,b){const B=budRest(a,b);V.bud=B.total;if(!B.total)return V;V.gas+=B.total;V.sobra-=B.total;Object.entries(B.cat).forEach(([k,v])=>V.cat[k]=(V.cat[k]||0)+v);return V}
+function budRest(a,b,dt=eff){const r={total:0,cat:{}},cur=today().slice(0,7);for(let m=a.slice(0,7);m<=b.slice(0,7);m=addM(m,1)){const ma=m+'-01',mb=mEnd(ma);if(ma<a||mb>b||m<cur)continue;mBudCats().forEach(c=>{const{used,prev}=catSpent(c.id,ma,mb,dt),v=Math.max(0,+c.budget-used-prev-libOf(c.id,ma,mb,dt));r.total+=v;r.cat[c.id]=(r.cat[c.id]||0)+v})}return r}
+function addBud(V,a,b,dt=eff){const B=budRest(a,b,dt);V.bud=B.total;if(!B.total)return V;V.gas+=B.total;V.sobra-=B.total;Object.entries(B.cat).forEach(([k,v])=>V.cat[k]=(V.cat[k]||0)+v);return V}
 
 /* ---------- componentes ---------- */
 const KL={gasto:'',receita:'+',guardar:'→ ',retirar:'← '};
@@ -372,12 +374,20 @@ function fxSection(){const fx=S.places.filter(p=>pcur(p)!=='BRL');if(!fx.length)
   ${rPts.length>1?`<small style="display:block;margin-top:10px">Cotação em R$ nos últimos 90 dias${var90!=null?` · <b class="${var90>=0?'pos':'neg'}">${var90>=0?'+':''}${pct(var90)}</b>`:''}</small>${line(rPts,'var(--s1)',false)}<small style="display:block;margin-top:6px">Quanto vale em R$ o que você tem nessa moeda</small>${line(vPts,'var(--s3)',false)}`:`<p class="empty">${c==='XXX'?'Moeda com cotação manual: sem histórico automático.':'Ainda sem histórico de cotação. Abra o app no GitHub com internet para buscar.'}</p>`}</div>`}).join('')}</div>`}
 /* ---------- gastos no tempo ---------- */
 function evRange(){const t=today();if(evP==='7'){const b=addD(t,7*evO);return[addD(b,-6),b]}if(evP==='mes'){const a=addM(t.slice(0,7),evO)+'-01';return[a,mEnd(a)]}return evA<=evB?[evA,evB]:[evB,evA]}
-const evTx=(a,b)=>S.tx.filter(t=>t.kind==='gasto'&&t.date>=a&&t.date<=b&&(mode==='prev'||isHist(t)));
+let evF='';
+const evOk=t=>{if(!evF)return true;const s=S.sets.find(x=>x.id===evF);return s?s.cats.includes(t.cat):t.cat===evF};
+const evTx=(a,b)=>S.tx.filter(t=>t.kind==='gasto'&&evOk(t)&&t.date>=a&&t.date<=b&&(mode==='prev'||isHist(t)));
 function niceMax(v){if(!(v>0))return 100;const p=10**Math.floor(Math.log10(v));return[1,1.2,1.6,2,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=v-1e-9)}
 function rEvo(months){
  const chips=`<div class="chips" style="margin:0 0 12px">${[['7','7 dias'],['mes','Mês'],['custom','Personalizado'],['12','Mês a mês']].map(([k,l])=>`<button class="sm${evP===k?' on':''}" data-evp="${k}">${l}</button>`).join('')}</div>`;
- const box=h=>`<h2>Gastos no tempo</h2><div class="card">${chips}${h}</div>`;
- if(evP==='12')return box(mbars(months));
+ if(evF&&!S.sets.some(x=>x.id===evF)&&!S.cats.some(x=>x.id===evF))evF='';
+ const op=x=>`<option value="${x.id}"${evF===x.id?' selected':''}>${esc(x.name)}</option>`,og=(l,q)=>q.length?`<optgroup label="${l}">${q.map(op).join('')}</optgroup>`:'',gc=S.cats.filter(c=>c.kind!=='receita'),nF=evF?(S.sets.find(x=>x.id===evF)||cat(evF)).name:'';
+ const filtro=`<label for="evF" style="margin-top:0">Mostrar</label><select id="evF" style="margin-bottom:12px"><option value="">Todos os gastos</option>${og('Conjuntos',S.sets)}${og('Categorias',gc.filter(c=>!c.arq))}${og('Só no histórico',gc.filter(c=>c.arq))}</select>`;
+ const box=h=>`<h2>Gastos no tempo</h2><div class="card">${filtro}${chips}${h}</div>`;
+ const pe=`<p class="mute" style="font-size:13px;margin:10px 0 0">Aqui a compra no cartão aparece no dia da compra, não no vencimento da fatura.${mode==='prev'?' Inclui os gastos previstos; para ver só os feitos, escolha "Só o que já aconteceu" no topo.':''}</p>`;
+ if(evP==='12'){if(!evF)return box(mbars(months));
+  const ms=months.map(m=>({m:m.m,v:sum(evTx(m.m+'-01',mEnd(m.m+'-01')).map(x=>x.amount))})),T=sum(ms.map(m=>m.v)),mx=Math.max(1,...ms.map(m=>m.v)),n=ms.filter(m=>m.v>0).length;
+  return box(T?`<div class="chart"><div class="mb ev7">${ms.map(m=>{const tp=esc(mName(m.m)+': '+brl(m.v));return`<button class="mc" data-tip="${tp}" aria-label="${tp}"><span class="bs"><i class="${m.m>today().slice(0,7)?'fut':''}" style="height:${m.v/mx*88}%">${m.v?`<b class="num">${k0(m.v)}</b>`:''}</i></span></button>`}).join('')}</div><div class="xm">${ms.map(m=>`<span>${mLbl(m.m)}</span>`).join('')}</div><p class="tip">Toque num mês para ver o valor.</p></div><div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr))">${kp('Total nos 12 meses',brl(T))}${kp('Média dos meses com gasto',brl(T/n))}</div>${pe}`:`<p class="empty">Nenhum gasto de ${esc(nF)} nestes 12 meses.</p>`)}
  const[a,b]=evRange(),t=today(),n=diffD(a,b)+1,list=evTx(a,b),tot=sum(list.map(x=>x.amount)),sh=s=>fd(s).slice(0,5);
  const by=n<=62?'dia':n<=400?'semana':'mês',pts=[];
  for(let s=a;s<=b;){const e0=by==='dia'?s:by==='semana'?addD(s,6):mEnd(s),e=e0>b?b:e0;pts.push({a:s,b:e,v:0,it:[]});s=addD(e,1)}
@@ -394,10 +404,10 @@ function rEvo(months){
   let cut=pts.filter(p=>p.a<=t).length;const ln=(q,d)=>q?`<polyline points="${q}" fill="none" stroke="var(--s2)" stroke-width="2"${d?' stroke-dasharray="4 4" opacity=".7"':''} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:'';
   const tk=evP==='mes'?[0,4,9,14,19,24,N].map(i=>[i,i+1]):[...new Set([0,1,2,3,4].map(i=>Math.round(i*N/4)))].map(i=>[i,sh(pts[i].a)]);
   g=`<div class="ev">${[0,.5,1].map(f=>`<div class="gy" style="top:${100-f*100}%"><small class="num">${k0(mx*f)}</small></div>`).join('')}${tk.map(([i,l])=>`<span class="gx num" style="left:${X(i)}%">${l}</span>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gastos por ${by}, ${esc(ttl)}">${ln(cut>1?P(0,cut):'')}${ln(cut<=N&&mode==='prev'?P(Math.max(0,cut-1),N+1):'',1)}${pts.map((p,i)=>`<rect x="${(X(i)-50/N).toFixed(2)}" width="${(100/N).toFixed(2)}" y="0" height="100" fill="transparent" data-tip="${esc(p.tip)}" data-x="${X(i).toFixed(2)}" data-y="${Y(p.v).toFixed(2)}"/>`).join('')}</svg><span class="vl" hidden></span><span class="mk" hidden></span></div>`}
- return box(`${head}<div class="chart">${tot?g:'<p class="empty">Nenhum gasto neste período.</p>'}${tot&&hasF?`<div class="leg">${pts.length<=7?'Cor clara':'Linha tracejada'}: gastos previstos, ainda por vir.</div>`:''}<p class="tip">${tot?`Toque ou passe o dedo no gráfico para ver cada ${by}.`:''}</p></div>
+ return box(`${head}<div class="chart">${tot?g:`<p class="empty">Nenhum gasto${nF?' de '+esc(nF):''} neste período.</p>`}${tot&&hasF?`<div class="leg">${pts.length<=7?'Cor clara':'Linha tracejada'}: gastos previstos, ainda por vir.</div>`:''}<p class="tip">${tot?`Toque ou passe o dedo no gráfico para ver cada ${by}.`:''}</p></div>
  <div class="kp">${kp(hasF?'Total com previstos':'Total gasto',brl(tot))}${kp('Média por dia',brl(tot/dias))}${kp((by==='semana'?'Maior semana':by==='mês'?'Maior mês':'Maior dia')+(tot?' · '+(big.a===big.b?sh(big.a):big.l):''),brl(big.v))}${kp(evP==='mes'?'Mês anterior':'Período anterior',brl(ant))}</div>
- <p class="mute" style="font-size:13px;margin:10px 0 0">Aqui a compra no cartão aparece no dia da compra, não no vencimento da fatura.${mode==='prev'?' Inclui os gastos previstos; para ver só os feitos, escolha "Só o que já aconteceu" no topo.':''}</p>`)}
-const pvSeg=()=>`<div class="seg" style="margin:4px 0 12px">${[['geral','Geral'],['rec','Receitas'],['anos','Anos']].map(([k,l])=>`<button class="btn${pvw===k?' pri':''}" data-pv="${k}" aria-pressed="${pvw===k}">${l}</button>`).join('')}</div>`;
+ ${pe}`)}
+const pvSeg=()=>`<div class="seg" style="margin:4px 0 12px">${[['geral','Despesas'],['rec','Receitas'],['anos','Anos']].map(([k,l])=>`<button class="btn${pvw===k?' pri':''}" data-pv="${k}" aria-pressed="${pvw===k}">${l}</button>`).join('')}</div>`;
 function rReceitas(){
  const[a,b]=range(),all=mode==='prev',t=today(),vis=x=>x.kind==='receita'&&(all||x.done),inR=(x,y)=>S.tx.filter(q=>vis(q)&&q.date>=x&&q.date<=y),tot=q=>sum(q.map(x=>x.amount));
  const[pa,pb]=per==='mes'||per==='passado'?[addM(a.slice(0,7),-1)+'-01',addD(a,-1)]:per==='ano'?[(+a.slice(0,4)-1)+'-01-01',(+a.slice(0,4)-1)+'-12-31']:[addD(a,-diffD(a,b)-1),addD(a,-1)];
@@ -443,22 +453,26 @@ function rAnos(){
  <h2>Gastos por categoria</h2><div class="card scroll">${tab('gasto',1)}</div>
  <h2>Receitas por fonte</h2><div class="card scroll">${tab('receita')}</div>
  ${all&&mBudCats().length?'<p class="mute" style="font-size:13px">Nos meses que ainda vão acontecer, as categorias com orçamento contam o orçamento inteiro.</p>':''}`}
+let catAb=false;
 function rPainel(){
  if(pvw==='rec')return rReceitas();if(pvw==='anos')return rAnos();
- const[a,b]=range(),all=mode==='prev',r=agg(a,b),A=all?addBud(view(r,all),a,b):view(r,all);
+ const[a,b]=range(),all=mode==='prev',r=agg(a,b),A=all?addBud(view(r,all),a,b):view(r,all),rc=agg(a,b,compra),C=all?addBud(view(rc,all),a,b,compra):view(rc,all);
  const gCats=S.cats.filter(c=>c.kind!=='receita');
  if(dnView==='conj'&&!S.sets.length)dnView='cat';
  let dItems;
  if(dnView==='receita')dItems=[{l:'Gastos',v:A.gas,c:'var(--s2)'},{l:'Guardado',v:Math.max(0,A.net),c:'var(--s3)'},{l:'Sobrou',v:Math.max(0,A.sobra),c:'var(--s1)'}];
- else if(dnView==='conj'){const inSet=new Set(S.sets.flatMap(s=>s.cats));dItems=S.sets.map(s=>({l:s.name,v:setVal(s.id,A),c:s.color}));const sem=sum(gCats.filter(c=>!inSet.has(c.id)).map(c=>A.cat[c.id]||0));if(sem)dItems.push({l:'Sem conjunto',v:sem,c:'var(--oth)'});dItems=topN(dItems)}
- else dItems=topN(gCats.map(c=>({l:c.name,v:A.cat[c.id]||0,c:c.color})));
+ else if(dnView==='conj'){const inSet=new Set(S.sets.flatMap(s=>s.cats));dItems=S.sets.map(s=>({l:s.name,v:setVal(s.id,C),c:s.color}));const sem=sum(gCats.filter(c=>!inSet.has(c.id)).map(c=>C.cat[c.id]||0));if(sem)dItems.push({l:'Sem conjunto',v:sem,c:'var(--oth)'});dItems=topN(dItems)}
+ else dItems=topN(gCats.map(c=>({l:c.name,v:C.cat[c.id]||0,c:c.color})));
  const overlap=S.cats.some(c=>S.sets.filter(s=>s.cats.includes(c.id)).length>1);
- const ctr=dnView==='receita'?[A.rec?pct(A.gas/A.rec):'–','gasto da receita']:['R$ '+k0(A.gas),'em gastos'];
+ const ctr=dnView==='receita'?[A.rec?pct(A.gas/A.rec):'–','gasto da receita']:['R$ '+k0(C.gas),'em gastos'];
  const ent=A.rec+A.ret,sai=A.gas+A.gua,mxE=Math.max(ent,sai,1),foi=`<p class="mute" style="margin:0 0 10px;font-size:14px">O que aconteceu com o dinheiro que entrou.</p><div class="env" style="border:0;padding:0"><div class="l"><span>Entrou</span><b class="num">${brl(ent)}</b></div><div class="trk"><i style="width:${ent/mxE*100}%;background:var(--s1);border-radius:6px"></i></div></div><div class="env" style="border:0;padding:12px 0 0"><div class="l"><span>Saiu</span><b class="num">${brl(sai)}</b></div><div class="trk"><i style="width:${A.gas/mxE*100}%;background:var(--s2)"></i><i style="width:${A.gua/mxE*100}%;background:var(--s3)"></i></div></div><div class="leg"><span style="--c:var(--s2)">Gastos ${brl(A.gas)}</span>${A.gua?`<span style="--c:var(--s3)">Guardou ${brl(A.gua)}</span>`:''}</div><p style="margin:14px 0 0;font-weight:600">${!ent&&!sai?'Sem dados no período.':A.sobra<-.004?`<span class="neg">${all?'Vai faltar':'Faltou'} ${brl(-A.sobra)}:</span> ${all?'sai':'saiu'} mais do que ${all?'entra':'entrou'}.`:`${all?'Deve sobrar':'Sobrou'} ${brl(A.sobra)}.`}</p>`;
  const opts=[['__all','Todos os gastos'],['__guard','Guardado'],['__rec','Receitas'],...S.sets.map(s=>[s.id,s.name])];
- if(!cmpA)cmpA=S.sets[0]?.id||'__all';const va=setVal(cmpA,A),vb=setVal(cmpB,A),vt=va+vb;
- const sets=S.sets.map(s=>({s,v:setVal(s.id,A)})).sort((x,y)=>y.v-x.v);const smx=Math.max(1,...sets.map(x=>x.v));
- const cats=gCats.map(c=>({c,d:r.cat[c.id]||0,p:all?(r.catP[c.id]||0):0,x:r.catX[c.id]||0,B:budgetFor(c,a,b)})).filter(x=>x.d||x.p||(x.B&&!x.c.arq)).sort((x,y)=>(y.d+y.p)-(x.d+x.p));const cmx=Math.max(1,...cats.map(x=>Math.max(x.d+x.p,x.B)));
+ if(!cmpA)cmpA=S.sets[0]?.id||'__all';const va=setVal(cmpA,C),vb=setVal(cmpB,C),vt=va+vb;
+ const sets=S.sets.map(s=>({s,v:setVal(s.id,C)})).sort((x,y)=>y.v-x.v);const smx=Math.max(1,...sets.map(x=>x.v));
+ const cats=gCats.map(c=>({c,d:rc.cat[c.id]||0,p:all?(rc.catP[c.id]||0):0,B:budgetFor(c,a,b)})).filter(x=>x.d||x.p||(x.B&&!x.c.arq)).sort((x,y)=>(y.d+y.p)-(x.d+x.p));const cmx=Math.max(1,...cats.map(x=>Math.max(x.d+x.p,x.B)));
+ const vis=rc.list.filter(t=>t.kind==='gasto'&&(all||t.done||(isCard(t)&&t.date<=today()))),catSub=id=>{const ts=vis.filter(t=>t.cat===id),ct=ts.filter(isCard),vc=sum(ct.map(t=>t.amount)),vo=sum(ts.filter(t=>!isCard(t)).map(t=>t.amount)),vx=isExt(id)?0:sum(ts.filter(t=>t.extra).map(t=>t.amount)),ds=[...new Set(ct.map(eff))],a=[];
+  if(vc>.004)a.push((vo>.004?`Conta ${brl(vo)} · `:'')+`Cartão ${brl(vc)}${ds.length===1?` (fatura de ${fd(ds[0]).slice(0,5)})`:''}`);if(vx>.004)a.push(`<span class="acc">Desse total, ${brl(vx)} foi extra</span>`);return a.length?`<small style="display:block;margin-top:6px">${a.join('<br>')}</small>`:''};
+ const depois=sum(vis.filter(t=>isCard(t)&&eff(t)>b).map(t=>t.amount));
  const end=b.slice(0,7);const months=Array.from({length:12},(_,i)=>addM(end,i-11)).map(m=>{const ma=m+'-01',mb=mEnd(ma),V=view(agg(ma,mb),all);return{m,...(all?addBud(V,ma,mb):V)}});
  const P=[['mes','Este mês'],['passado','Mês passado'],['7','7 dias'],['30','30 dias'],['ano','Este ano'],['custom','Personalizado']];
  return`${pvSeg()}${!S.tx.length?'<p class="note">O Painel se preenche sozinho com o que você lançar no "+ Lançar".</p>':''}<div class="chips">${P.map(([k,l])=>`<button class="sm${per===k?' on':''}" data-per="${k}">${l}</button>`).join('')}</div>
@@ -467,13 +481,14 @@ function rPainel(){
  <p class="mute" style="margin:10px 0 0">${fdate(a)} até ${fdate(b)}${A.bud?` · inclui ${brl(A.bud)} que ainda resta nos orçamentos`:''}</p>
  <div class="kp">${kp('Entrou',brl(A.rec+A.ret),'pos')}${kp('Saiu (gastos)',brl(A.gas))}${kp('Guardado',brl(A.net))}${kp('Sobrou',brl(A.sobra),A.sobra<0?'neg':'')}</div>
  <div class="kp">${kp('Gastos / receita',A.rec?pct(A.gas/A.rec):'–')}${kp('Guardado / receita',A.rec?pct(A.net/A.rec):'–')}${kp('Extras fora do plano',brl(A.ext),'acc')}${kp('Total guardado hoje',brl(guardTotal(today())))}</div>
+ ${depois>.004?`<p class="mute" style="font-size:13px;margin:10px 0 0">Mais <b class="num">${brl(depois)}</b> em compras no cartão só saem da conta quando a fatura vencer, então não estão no "Saiu". Abaixo, por categoria e por conjunto, elas já contam no dia da compra.</p>`:''}
  <div class="g2" style="margin-top:20px"><div class="card"><div class="chips" style="margin:0 0 12px">${[['cat','Categorias'],...(S.sets.length?[['conj','Conjuntos']]:[]),['receita','Para onde foi']].map(([k,l])=>`<button class="sm${dnView===k?' on':''}" data-dn="${k}">${l}</button>`).join('')}</div>${dnView==='receita'?foi:donut(dItems,ctr[0],ctr[1])}${dnView==='conj'&&overlap?'<p class="note">Alguma categoria está em mais de um conjunto, então aparece repetida aqui.</p>':''}</div>
  <div class="card"><h3 style="font-size:17px">Comparar</h3><div class="row2"><div><label for="cmpA">Isto</label><select id="cmpA">${opts.map(([k,l])=>`<option value="${k}"${k===cmpA?' selected':''}>${esc(l)}</option>`).join('')}</select></div><div><label for="cmpB">contra isto</label><select id="cmpB">${opts.map(([k,l])=>`<option value="${k}"${k===cmpB?' selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
  ${vt?`<div class="cmp"><i style="width:${va/vt*100}%;background:var(--s1)"></i><i style="width:${vb/vt*100}%;background:var(--s2)"></i></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px;flex-wrap:wrap"><span><span class="dot" style="background:var(--s1)"></span> ${esc(setName(cmpA))}: <b class="num">${brl(va)}</b> (${pct(va/vt)})</span><span><span class="dot" style="background:var(--s2)"></span> ${esc(setName(cmpB))}: <b class="num">${brl(vb)}</b> (${pct(vb/vt)})</span></div>${A.rec?`<p class="mute" style="font-size:14px;margin:8px 0 0">Em relação à receita: ${esc(setName(cmpA))} ${pct(va/A.rec)} · ${esc(setName(cmpB))} ${pct(vb/A.rec)}</p>`:''}`:'<p class="empty">Sem valores para comparar no período.</p>'}</div></div>
  <h2>Por conjunto</h2><div class="card">${sets.length?sets.map(x=>`<div class="env"><div class="l"><span><span class="dot" style="background:${esc(x.s.color)}"></span> ${esc(x.s.name)}</span><span class="num">${brl(x.v)}${A.rec?` <small>${pct(x.v/A.rec)} da receita</small>`:''}</span></div><div class="trk"><i style="width:${x.v/smx*100}%;background:${esc(x.s.color)}"></i></div></div>`).join(''):'<p class="empty">Crie conjuntos em Ajustes.</p>'}</div>
- <h2>Por categoria</h2><div class="card">${cats.length?cats.map(x=>`<div class="env"><div class="l"><span><span class="dot" style="background:${esc(x.c.color)}"></span> ${esc(x.c.name)}${arqT(x.c)}</span><span class="num">${brl(x.d+x.p)}${x.B?` <small class="${x.d+x.p>x.B?'neg':''}">de ${brl(x.B)} do orçamento</small>`:''}${x.x?` <small class="acc">· ${brl(x.x)} extra</small>`:''}</span></div><div class="trk"><i style="width:${x.d/cmx*100}%;background:var(--ink)"></i><i style="width:${x.p/cmx*100}%;background:var(--mute);opacity:.45"></i>${x.B?`<span class="p" style="left:${Math.min(100,x.B/cmx*100)}%"></span>`:''}</div></div>`).join('')+`<div class="leg"><span style="--c:var(--ink)">Já pago</span>${all?'<span style="--c:#b9bcc1">Previsto</span>':''}<span style="--c:var(--mute)">Traço = orçamento</span></div>`:'<p class="empty">Sem dados no período.</p>'}</div>
- ${fxSection()}
- ${rEvo(months)}`}
+ <h2>Por categoria</h2><div class="card" style="padding-block:8px">${cats.length?`<button type="button" class="cjb" id="catB" style="width:100%;margin:0" aria-expanded="${catAb}"><span class="nm">${catAb?'Fechar':'Ver'} ${cats.length===1?'a categoria':`as ${cats.length} categorias`} <span class="ar" aria-hidden="true">›</span></span></button>`:''}${cats.length&&!catAb?'':cats.length?cats.map(x=>`<div class="env"><div class="l"><span><span class="dot" style="background:${esc(x.c.color)}"></span> ${esc(x.c.name)}${arqT(x.c)}</span><span class="num">${brl(x.d+x.p)}${x.B?` <small class="${x.d+x.p>x.B?'neg':''}">de ${brl(x.B)} do orçamento</small>`:''}</span></div><div class="trk"><i style="width:${x.d/cmx*100}%;background:var(--ink)"></i><i style="width:${x.p/cmx*100}%;background:var(--mute);opacity:.45"></i>${x.B?`<span class="p" style="left:${Math.min(100,x.B/cmx*100)}%"></span>`:''}</div>${catSub(x.c.id)}</div>`).join('')+`<div class="leg" style="margin-bottom:8px"><span style="--c:var(--ink)">Já gasto</span>${all?'<span style="--c:#b9bcc1">Previsto</span>':''}<span style="--c:var(--mute)">Traço = orçamento</span></div>`:'<p class="empty">Sem dados no período.</p>'}</div>
+ ${rEvo(months)}
+ ${fxSection()}`}
 
 /* ---------- Guardado ---------- */
 function rGuardado(){
@@ -847,6 +862,7 @@ document.addEventListener('click',ev=>{
  else if(D.undo){const x=S.tx.find(y=>y.id===D.undo);if(x){x.done=false;delete x.paidAt;save();render()}}
  else if(D.fpay||D.fundo){const k=D.fpay||D.fundo,[cid,due]=k.split('|');faturas(due,due).filter(f=>f.key===k).forEach(f=>{f.items.forEach(i=>{i.done=!!D.fpay;if(D.fpay)i.paidAt=Date.now();else delete i.paidAt});f.ants.forEach(i=>{if(D.fpay)i.settled=true;else delete i.settled})});save();render();toast(D.fpay?'Fatura paga':'Desfeito')}
  else if(D.cj){const a=!cjAb.has(D.cj);a?cjAb.add(D.cj):cjAb.delete(D.cj);t.setAttribute('aria-expanded',a);t.parentNode.querySelector('.cjt').hidden=!a}
+ else if(t.id==='catB'){catAb=!catAb;render();$('catB').focus({preventScroll:true})}
  else if(D.go)openMeta(D.go);
  else if(D.pv){pvw=D.pv;render()}
  else if(D.yr){yrV=D.yr;render()}
@@ -891,6 +907,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.closest('dialog')
  else if((t.id==='evA'||t.id==='evB')&&t.value){if(t.id==='evA')evA=t.value;else evB=t.value;render()}
  else if((t.id==='hA'||t.id==='hB')&&t.value){if(t.id==='hA')hA=t.value;else hB=t.value;render()}
  else if(t.id==='hK'){hK=t.value;render()}else if(t.id==='hC'){hC=t.value;render()}
+ else if(t.id==='evF'){evF=t.value;render()}
  else if(t.id==='cmpA'){cmpA=t.value;render()}else if(t.id==='cmpB'){cmpB=t.value;render()}
  else if(t.id==='fileIn'&&t.files[0]){const f=new FileReader();f.onload=()=>load(f.result);f.readAsText(t.files[0]);t.value=''}});
 /* ---------- ordem das categorias: arrastar pela alça, ou setas do teclado ---------- */
