@@ -137,6 +137,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 .gx2{padding:0 0 16px}.gx2 .msg{margin:0 0 4px;font-weight:600}.gx2 .ev{height:170px;margin-left:44px}
 .cjb{flex:1 1 150px;display:flex;align-items:center;gap:10px;min-height:44px;margin:-4px 0;padding:0;border:0;background:none;text-align:left;cursor:pointer}.cjb .nm{flex:1;font-weight:500;overflow-wrap:anywhere}.cjb .ar{display:inline-block;color:var(--mute);margin-left:4px;transition:transform .2s}.cjb[aria-expanded=true] .ar{transform:rotate(90deg)}.cjt[hidden]{display:none}
 .cjt{flex:1 0 100%;list-style:none;margin:0;padding:0 0 0 20px;font-size:14px}.cjt li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.cjt .tt{border-top:1px solid var(--line);margin-top:5px;padding-top:7px;font-weight:600}.cjt .yy{color:var(--mute);font-size:13px}
+.pkb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);text-align:left;cursor:pointer}.pkb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pkb .ar{color:var(--mute);transform:rotate(90deg);flex:none}
+.pki{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;overflow-wrap:anywhere}.pki[hidden]{display:none}.pki.on{background:var(--soft);font-weight:600}.pki.on::after{content:"✓";margin-left:auto}.pkg summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:8px}.pkg summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:10px}.pkg>div{padding:0 0 10px 8px}
 .cgt{font-size:14px;font-weight:600;margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.cgt span{color:var(--mute);font-weight:400}
 .hdl{flex:none;width:40px;height:44px;margin:0 -6px 0 -12px;padding:0;border:0;background:none;color:var(--mute);border-radius:8px;display:grid;place-content:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hdl svg{pointer-events:none}
 .it.drag{position:relative;z-index:2;background:var(--card);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.28);-webkit-user-select:none;user-select:none}.it.drag .hdl{cursor:grabbing;color:var(--acc)}
@@ -378,13 +380,23 @@ let evF='';
 const noFil=(f,t)=>{if(!f)return true;const s=S.sets.find(x=>x.id===f);return s?s.cats.includes(t.cat):t.cat===f},evOk=t=>noFil(evF,t);
 const filVale=f=>S.sets.some(x=>x.id===f)||S.cats.some(x=>x.id===f)?f:'';
 const filNome=f=>f?(S.sets.find(x=>x.id===f)||cat(f)).name:'';
-const filOpts=(f,todos)=>{const op=x=>`<option value="${x.id}"${f===x.id?' selected':''}>${esc(x.name)}</option>`,og=(l,q)=>q.length?`<optgroup label="${l}">${q.map(op).join('')}</optgroup>`:'',gc=S.cats.filter(c=>c.kind!=='receita');return`<option value="">${todos}</option>${og('Conjuntos',S.sets)}${og('Categorias',gc.filter(c=>!c.arq))}${og('Só no histórico',gc.filter(c=>c.arq))}`};
+/* filtros por conjunto ou categoria: conjuntos à vista, categorias fechadas até tocar */
+const PK={evF:{get:()=>evF,set:v=>{evF=v},t:'Todos os gastos'},ccF:{get:()=>ccF,set:v=>{ccF=v},t:'Todas as compras'},hC:{get:()=>hC,set:v=>{hC=v},t:'Todas as categorias',rec:1}};
+const pkBtn=(k,lbl)=>`<button type="button" class="pkb" id="${k}" data-pk="${k}" aria-haspopup="dialog"${lbl?` aria-label="${lbl}: ${esc(filNome(PK[k].get())||PK[k].t)}"`:''}><span>${esc(filNome(PK[k].get())||PK[k].t)}</span><span class="ar" aria-hidden="true">›</span></button>`;
+function openPick(k){const P=PK[k],v=P.get(),it=x=>`<button type="button" class="pki${v===x.id?' on':''}" data-v="${x.id}"${v===x.id?' aria-current="true"':''}><span class="dot" style="background:${esc(x.color)}"></span>${esc(x.name)}</button>`;
+ const gr=(l,q)=>q.length?`<details class="src pkg"><summary><span>${l} <span class="mute">(${q.length})</span></span><span class="ar" aria-hidden="true">›</span></summary><div>${q.length>8?`<input type="search" placeholder="Buscar categoria…" aria-label="Buscar em ${l}" style="margin-bottom:6px">`:''}${q.map(it).join('')}<p class="empty" hidden>Nenhuma categoria com esse nome.</p></div></details>`:'';
+ const g=S.cats.filter(c=>!c.arq&&c.kind!=='receita'),rc=P.rec?S.cats.filter(c=>!c.arq&&c.kind==='receita'):[],ar=S.cats.filter(c=>c.arq&&(P.rec||c.kind!=='receita'));
+ dlg.innerHTML=`<form method="dialog"><h3>Filtrar</h3><div style="margin-top:12px"><button type="button" class="pki${v?'':' on'}" data-v="">${P.t}</button></div>${S.sets.length?`<label style="margin-top:14px">Conjuntos</label>${S.sets.map(it).join('')}`:''}<div style="margin-top:10px;border-top:1px solid var(--line)">${gr(P.rec?'Categorias de gasto':'Categorias',g)}${gr('Categorias de receita',rc)}${gr('Só no histórico',ar)}</div><div class="dl-acts"><button class="btn">Fechar</button></div></form>`;
+ dlg.querySelectorAll('.pki').forEach(b=>b.onclick=()=>{P.set(b.dataset.v);dlg.close();render();const n=$(k);if(n)n.focus({preventScroll:true})});
+ const lim=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ dlg.querySelectorAll('.pkg input').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};i.oninput=()=>{const q=lim(i.value.trim());let n=0;i.parentNode.querySelectorAll('.pki').forEach(b=>{b.hidden=!lim(b.textContent).includes(q);if(!b.hidden)n++});i.parentNode.querySelector('.empty').hidden=n>0}});
+ showDlg();dlg.scrollTop=0}
 const evTx=(a,b)=>S.tx.filter(t=>t.kind==='gasto'&&evOk(t)&&t.date>=a&&t.date<=b&&(mode==='prev'||isHist(t)));
 function niceMax(v){if(!(v>0))return 100;const p=10**Math.floor(Math.log10(v));return[1,1.2,1.6,2,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=v-1e-9)}
 function rEvo(months){
  const chips=`<div class="chips" style="margin:0 0 12px">${[['7','7 dias'],['mes','Mês'],['custom','Personalizado'],['12','Mês a mês']].map(([k,l])=>`<button class="sm${evP===k?' on':''}" data-evp="${k}">${l}</button>`).join('')}</div>`;
  evF=filVale(evF);const nF=filNome(evF);
- const filtro=`<label for="evF" style="margin-top:0">Mostrar</label><select id="evF" style="margin-bottom:12px">${filOpts(evF,'Todos os gastos')}</select>`;
+ const filtro=`<label for="evF" style="margin-top:0">Mostrar</label><div style="margin-bottom:12px">${pkBtn('evF')}</div>`;
  const box=h=>`<h2>Gastos no tempo</h2><div class="card">${filtro}${chips}${h}</div>`;
  const pe=`<p class="mute" style="font-size:13px;margin:10px 0 0">Aqui a compra no cartão aparece no dia da compra, não no vencimento da fatura.${mode==='prev'?' Inclui os gastos previstos; para ver só os feitos, escolha "Só o que já aconteceu" no topo.':''}</p>`;
  if(evP==='12'){if(!evF)return box(mbars(months));
@@ -465,7 +477,7 @@ function rCartao(){if(!S.cards.length)return'';
  const gs=S.tx.filter(x=>x.kind==='gasto'&&x.date>=a&&x.date<=b&&noFil(ccF,x)&&(all||isHist(x))),cs=gs.filter(x=>isCard(x)&&(!ccK||x.pay===ccK)).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(y.at||0)-(x.at||0)),T=sum(cs.map(x=>x.amount)),G=sum(gs.map(x=>x.amount)),X=sum(cs.filter(x=>x.extra).map(x=>x.amount));
  const g={},f={};cs.forEach(x=>{g[x.cat]=(g[x.cat]||0)+(+x.amount||0);const k=x.pay+'|'+eff(x);f[k]=(f[k]||0)+(+x.amount||0)});const gl=Object.entries(g).sort((x,y)=>y[1]-x[1]),mx=Math.max(1,...gl.map(x=>x[1]));
  const h3=x=>`<h3 style="font-size:15px;margin:20px 0 2px">${x}</h3>`,ttl=ccP==='ano'?a.slice(0,4):mName(a.slice(0,7));
- return box(`<div class="row2" style="${S.cards.length>1?'':'grid-template-columns:minmax(0,1fr)'}">${S.cards.length>1?`<div><label for="ccK" style="margin-top:4px">Cartão</label><select id="ccK"><option value="">Todos os cartões</option>${S.cards.map(c=>`<option value="${c.id}"${ccK===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}<div><label for="ccF" style="margin-top:4px">Conjunto ou categoria</label><select id="ccF">${filOpts(ccF,'Todas as compras')}</select></div></div>
+ return box(`<div class="row2" style="${S.cards.length>1?'':'grid-template-columns:minmax(0,1fr)'}">${S.cards.length>1?`<div><label for="ccK" style="margin-top:4px">Cartão</label><select id="ccK"><option value="">Todos os cartões</option>${S.cards.map(c=>`<option value="${c.id}"${ccK===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}<div><label for="ccF" style="margin-top:4px">Conjunto ou categoria</label>${pkBtn('ccF')}</div></div>
  <div class="chips" style="margin:12px 0">${[['7','7 dias'],['mes','Mês'],['ano','Ano'],['custom','Personalizado']].map(([k,l])=>`<button class="sm${ccP===k?' on':''}" data-ccp="${k}">${l}</button>`).join('')}</div>
  ${ccP==='custom'?`<div class="row2"><div><label for="ccA" style="margin-top:0">De</label><input type="date" id="ccA" value="${ccA}"></div><div><label for="ccZ" style="margin-top:0">Até</label><input type="date" id="ccZ" value="${ccZ}"></div></div>`:ccP==='7'?`<p class="mute" style="margin:0;font-size:14px">${fdate(a)} até ${fdate(b)}</p>`:`<div class="mnav" style="margin:0"><button class="sm" data-ccm="-1" aria-label="Período anterior" style="min-width:44px">‹</button><h2>${ttl}</h2><button class="sm" data-ccm="1" aria-label="Próximo período" style="min-width:44px">›</button></div>`}
  ${!cs.length?`<p class="empty">Nenhuma compra no cartão${ccF?' em '+esc(filNome(ccF)):''} neste período.</p>`:`<div class="kp">${kp('Total no cartão',brl(T))}${kp('Compras',cs.length)}${kp('Foi extra',brl(X),X>.004?'acc':'')}${kp(ccF?'Parte no cartão':'Parte dos seus gastos',pct(T/G))}</div>
@@ -568,11 +580,11 @@ function histList(){const it=histItems();
  const ent=S1('receita',it),gas=S1('gasto',it)+sum(fs.map(f=>f.rest)),gua=S1('guardar',it);
  const topo=hFut()?`<div class="kp" style="margin-bottom:4px">${kp(resto?'Falta receber':'Receitas',brl(ent),'pos')}${kp(resto?'Falta pagar':'Gastos',brl(gas))}${gua?kp(resto?'Falta guardar':'Guardou',brl(gua)):''}</div>`:'';
  return topo+hMover(it)+days.map(d=>{const ts=vis.filter(t=>hDia(t)===d),ff=fs.filter(f=>f.due===d),out=S1('gasto',ts)+sum(ff.map(f=>f.rest)),inn=S1('receita',ts);return`<h3 style="font-size:15px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px"><span>${fdate(d)}${d===today()?' · hoje':''}</span><span class="num mute" style="font-weight:500">${inn?`<span class="pos">+${brl(inn)}</span> · `:''}${out?'−'+brl(out):''}</span></h3><div class="card" style="padding-block:4px">${ul([...ff.map(fatRow),...ts.map(t=>hRowH(t))],'')}</div>`}).join('')+(it.length>400?`<p class="mute" style="font-size:13px">Mostrando 400 de ${it.length}. Diminua o período ou use os filtros.</p>`:'')}
-function rHist(){
+function rHist(){hC=filVale(hC);
  return`<div class="chips"><button class="sm${hMode==='novos'?' on':''}" data-hm="novos">Últimos pagos</button><button class="sm${hMode==='data'?' on':''}" data-hm="data">Por data</button><button class="sm${hMode==='resto'?' on':''}" data-hm="resto">Resto do mês</button><button class="sm${hMode==='custom'?' on':''}" data-hm="custom">Personalizado</button></div>
  ${hMode==='custom'?`<div class="row2"><div><label for="hA">De</label><input type="date" id="hA" value="${hA}"></div><div><label for="hB">Até</label><input type="date" id="hB" value="${hB}"></div></div>`:''}
  <input id="hQ" type="search" placeholder="Buscar: almoço, mercado, salário…" value="${esc(hQ)}" style="margin-top:12px">
- <div class="row2" style="margin-top:8px"><select id="hK" aria-label="Tipo"><option value="">Todos os tipos</option>${[['gasto','Gastos'],['receita','Receitas'],['guardar','Guardar'],['retirar','Retirar'],['antecip','Antecipações'],['extra','Só extras'],['cartao','Só no cartão']].map(([k,l])=>`<option value="${k}"${hK===k?' selected':''}>${l}</option>`).join('')}</select><select id="hC" aria-label="Categoria"><option value="">Todas as categorias</option>${S.sets.length?`<optgroup label="Conjuntos">${S.sets.map(x=>`<option value="${x.id}"${hC===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}${[S.cats.filter(c=>!c.arq),S.cats.filter(c=>c.arq)].map((g,i)=>{const h=g.map(c=>`<option value="${c.id}"${hC===c.id?' selected':''}>${esc(c.name)}</option>`).join('');return i&&h?`<optgroup label="Só no histórico">${h}</optgroup>`:h}).join('')}</select></div>
+ <div class="row2" style="margin-top:8px"><select id="hK" aria-label="Tipo"><option value="">Todos os tipos</option>${[['gasto','Gastos'],['receita','Receitas'],['guardar','Guardar'],['retirar','Retirar'],['antecip','Antecipações'],['extra','Só extras'],['cartao','Só no cartão']].map(([k,l])=>`<option value="${k}"${hK===k?' selected':''}>${l}</option>`).join('')}</select>${pkBtn('hC','Categoria')}</div>
  ${hMode==='data'?`<div class="mnav"><button class="sm" data-hmm="-1" aria-label="Mês anterior" style="min-width:44px">‹</button><h2>${mName(hM)}</h2><button class="sm" data-hmm="1" aria-label="Próximo mês" style="min-width:44px">›</button></div>`:hMode==='resto'?`<p class="mute" style="font-size:13px;margin:10px 0 0">O que ainda falta pagar ou receber de hoje até ${fd(mEnd(today())).slice(0,5)}.</p>`:hMode==='custom'?'<p class="mute" style="font-size:13px;margin:10px 0 0">Tudo do período: o que já foi e o que ainda vai acontecer.</p>':'<p class="mute" style="font-size:13px;margin:10px 0 0">Só o que já foi pago ou recebido, no dia do pagamento, o mais recente primeiro. O que ainda vai acontecer fica em Agenda › Agendados.</p>'}
  <div id="hList" style="margin-top:10px">${hMode==='novos'?`<div class="card">${histList()}</div>`:histList()}</div>`}
 const TITLES={hist:'Histórico',hoje:'Hoje',agenda:'Agenda',painel:'Painel',guardado:'Guardado',ajustes:'Ajustes'};
@@ -885,6 +897,7 @@ document.addEventListener('click',ev=>{
  else if(t.id==='ccB'){ccAb=!ccAb;render();$('ccB').focus({preventScroll:true})}
  else if(D.ccp){ccP=D.ccp;ccO=0;render()}else if(D.ccm){ccO+=+D.ccm;render()}
  else if(t.id==='catB'){catAb=!catAb;render();$('catB').focus({preventScroll:true})}
+ else if(D.pk)openPick(D.pk);
  else if(D.go)openMeta(D.go);
  else if(D.pv){pvw=D.pv;render()}
  else if(D.yr){yrV=D.yr;render()}
@@ -928,9 +941,8 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.closest('dialog')
  if(t.id==='cA'||t.id==='cB'){if(t.id==='cA')cA=t.value;else cB=t.value;render()}
  else if((t.id==='evA'||t.id==='evB')&&t.value){if(t.id==='evA')evA=t.value;else evB=t.value;render()}
  else if((t.id==='hA'||t.id==='hB')&&t.value){if(t.id==='hA')hA=t.value;else hB=t.value;render()}
- else if(t.id==='hK'){hK=t.value;render()}else if(t.id==='hC'){hC=t.value;render()}
- else if(t.id==='evF'){evF=t.value;render()}
- else if(t.id==='ccF'){ccF=t.value;render()}else if(t.id==='ccK'){ccK=t.value;render()}
+ else if(t.id==='hK'){hK=t.value;render()}
+ else if(t.id==='ccK'){ccK=t.value;render()}
  else if((t.id==='ccA'||t.id==='ccZ')&&t.value){if(t.id==='ccA')ccA=t.value;else ccZ=t.value;render()}
  else if(t.id==='cmpA'){cmpA=t.value;render()}else if(t.id==='cmpB'){cmpB=t.value;render()}
  else if(t.id==='fileIn'&&t.files[0]){const f=new FileReader();f.onload=()=>load(f.result);f.readAsText(t.files[0]);t.value=''}});
