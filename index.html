@@ -376,14 +376,15 @@ function rAgenda(){
  for(let s=first;s<=last;s=addD(s,1)){const v=day[s]||0;cells+=`<button class="c${s===today()?' hj':''}${s===selDay?' sel':''}" style="--k:${(v/mx).toFixed(2)}" data-day="${s}"><span>${+s.slice(8)}</span>${v?`<b class="num">${k0(v)}</b>`:''}${rec[s]?`<i class="num">+${k0(rec[s])}</i>`:''}</button>`}
  const sd=selDay.slice(0,7)===calM?selDay:first;
  const dl=[...faturas(sd,sd).map(fatRow),...S.tx.filter(x=>(isAnt(x)||MOV.includes(x.kind)&&!isCard(x))&&x.date===sd).map(x=>txRow(x))];
- const pend=S.tx.filter(x=>MOV.includes(x.kind)&&!x.done&&!isCard(x)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),seenS={},ag=[];pend.forEach(x=>{if(x.series){if(seenS[x.series]){seenS[x.series].n++;return}seenS[x.series]={t:x,n:1};ag.push(seenS[x.series])}else ag.push({t:x,n:1})});
+ /* agendados do mês que está na tela; no mês atual entram também os atrasados */const atual=calM===today().slice(0,7),noM=d=>d<=last&&(d>=first||atual);
+ const pend=S.tx.filter(x=>MOV.includes(x.kind)&&!x.done&&!isCard(x)&&noM(x.date)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),seenS={},ag=[];pend.forEach(x=>{if(x.series){if(seenS[x.series]){seenS[x.series].n++;return}seenS[x.series]={t:x,n:1};ag.push(seenS[x.series])}else ag.push({t:x,n:1})});
  const agRow=({t,n})=>txRow(t,1).replace('</small></div>',`${n>1?` · depois mais ${n-1} previsto${n>2?'s':''}`:''}${t.at?' · lançado em '+fdt(t.at):''}${t.date<today()?' · <span class="neg">atrasado</span>':''}</small></div>`);
- const agItems=[...faturas(addD(today(),-62),addD(today(),400)).filter(f=>!f.quit).map(f=>({d:f.due,h:fatRow(f)})),...ag.map(x=>({d:x.t.date,h:agRow(x)}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ const agItems=[...faturas(atual?addD(today(),-62):first,last).filter(f=>!f.quit).map(f=>({d:f.due,h:fatRow(f)})),...ag.map(x=>({d:x.t.date,h:agRow(x)}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  return`<div class="mnav"><button class="sm" data-m="-1" aria-label="Mês anterior" style="min-width:44px">‹</button><h2>${mName(calM)}</h2><button class="sm" data-m="1" aria-label="Próximo mês" style="min-width:44px">›</button></div>
  <div class="kp" style="margin-bottom:12px">${kp('Entradas previstas',brl(A.rec+A.ret),'pos')}${kp('Saídas previstas'+(A.bud?' (com orçamentos)':''),brl(A.gas))}${kp('Guardar',brl(A.gua))}${kp('Sobra prevista',brl(A.sobra),A.sobra<0?'neg':'')}</div>
  <div class="cal">${cells}</div><p class="mute" style="font-size:13px">Número preto: gastos do dia (compras no cartão aparecem no vencimento da fatura). Verde: receitas.</p>
  <h2>${fdate(sd)}</h2><div class="card">${ul(dl,'Nada neste dia.')}<button class="btn" data-newon="${sd}" style="margin-top:10px">+ Lançar neste dia</button></div>
- <h2>Agendados</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">Tudo o que você lançou e ainda não foi pago ou recebido. Quando tocar em "Paguei", vai para o Histórico no dia do pagamento.</p>${ul(agItems.slice(0,150).map(x=>x.h),'Nada agendado.')}${agItems.length>150?`<p class="mute" style="font-size:13px">Mostrando 150 de ${agItems.length}.</p>`:''}</div>`}
+ <h2>Agendados em ${mNom(calM)}</h2><div class="card"><p class="mute" style="margin:0 0 6px;font-size:14px">O que você lançou para este mês e ainda não foi pago ou recebido${atual?', mais o que ficou atrasado':''}. Quando tocar em "Paguei", vai para o Histórico no dia do pagamento.</p>${ul(agItems.slice(0,150).map(x=>x.h),'Nada agendado neste mês.')}${agItems.length>150?`<p class="mute" style="font-size:13px">Mostrando 150 de ${agItems.length}.</p>`:''}</div>`}
 
 /* ---------- Painel ---------- */
 function range(){const t=today();if(per==='mes')return[mStart(t),mEnd(t)];if(per==='passado'){const m=addM(t.slice(0,7),-1)+'-01';return[m,mEnd(m)]}
