@@ -161,6 +161,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}dialog form{padding:20px}dialog h3{f
 .dcg.ms{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dcg.ms button{width:100%;height:50px;border-radius:12px}.dcg.ms .hj::after{bottom:8px}.dcf{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.dcf button{font-size:14px}
 .imr{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:end;margin-top:4px}.imr label{margin:4px 0 2px;font-size:12px}.imr .sm{min-height:44px}.imr small{grid-column:1/-1}.imb{margin-top:8px}
 .htt{border-top:2px solid var(--ink);margin-top:6px;padding-top:12px}.card>.htt:only-child{border:0;margin:0}.htt .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0}.htt .v{font-size:20px;font-weight:600}.htt small{flex:none}
+.hbar .ic{width:36px;padding:0;display:inline-grid;place-content:center}.hbar .fl{position:relative;display:inline-flex;align-items:center;gap:6px}.hbar .fl.tem::after{content:"";position:absolute;top:-1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+@media(max-width:420px){.hbar{gap:5px}.hbar .sm:not(.ic){font-size:13px;padding:0 9px}}
+.hfl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.hfl .pkb{min-height:40px;font-size:14px;padding:6px 12px;background:var(--card)}.hat{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--mute)}.hat b{color:var(--ink);font-weight:600}.hat button{border:0;background:none;min-height:36px;padding:0 4px;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px;flex:none}
 .dst{font-size:14px;color:var(--mute);margin:10px 0 0}
 </style>
 <script>
@@ -445,7 +448,7 @@ const filNome=f=>f?(S.sets.find(x=>x.id===f)||cat(f)).name:'';
 /* filtros por conjunto ou categoria: conjuntos à vista, categorias fechadas até tocar */
 const PK={evF:{get:()=>evF,set:v=>{evF=v},t:'Todos os gastos'},ccF:{get:()=>ccF,set:v=>{ccF=v},t:'Todas as compras'},hC:{get:()=>hC,set:v=>{hC=v},t:'Todas as categorias',rec:1}};
 const pkBtn=(k,lbl)=>`<button type="button" class="pkb" id="${k}" data-pk="${k}" aria-haspopup="dialog"${lbl?` aria-label="${lbl}: ${esc(filNome(PK[k].get())||PK[k].t)}"`:''}><span>${esc(filNome(PK[k].get())||PK[k].t)}</span><span class="ar" aria-hidden="true">›</span></button>`;
-function openPick(k){const P=PK[k],v=P.get(),it=x=>`<button type="button" class="pki${v===x.id?' on':''}" data-v="${x.id}"${v===x.id?' aria-current="true"':''}><span class="dot" style="background:${esc(x.color)}"></span>${esc(x.name)}</button>`;
+function openPick(k){if(k==='hK')return openTipo();const P=PK[k],v=P.get(),it=x=>`<button type="button" class="pki${v===x.id?' on':''}" data-v="${x.id}"${v===x.id?' aria-current="true"':''}><span class="dot" style="background:${esc(x.color)}"></span>${esc(x.name)}</button>`;
  const gr=(l,q)=>q.length?`<details class="src pkg"><summary><span>${l} <span class="mute">(${q.length})</span></span><span class="ar" aria-hidden="true">›</span></summary><div>${q.length>8?`<input type="search" placeholder="Buscar categoria…" aria-label="Buscar em ${l}" style="margin-bottom:6px">`:''}${q.map(it).join('')}<p class="empty" hidden>Nenhuma categoria com esse nome.</p></div></details>`:'';
  const g=S.cats.filter(c=>!c.arq&&c.kind!=='receita'),rc=P.rec?S.cats.filter(c=>!c.arq&&c.kind==='receita'):[],ar=S.cats.filter(c=>c.arq&&(P.rec||c.kind!=='receita'));
  dlg.innerHTML=`<form method="dialog"><h3>Filtrar</h3><div style="margin-top:12px"><button type="button" class="pki${v?'':' on'}" data-v="">${P.t}</button></div>${S.sets.length?`<label style="margin-top:14px">Conjuntos</label>${S.sets.map(it).join('')}`:''}<div style="margin-top:10px;border-top:1px solid var(--line)">${gr(P.rec?'Categorias de gasto':'Categorias',g)}${gr('Categorias de receita',rc)}${gr('Só no histórico',ar)}</div><div class="dl-acts"><button class="btn">Fechar</button></div></form>`;
@@ -687,7 +690,7 @@ const hMover=it=>{const c=hC&&S.cats.find(x=>x.id===hC),n=it.filter(t=>t.cat===h
 /* total no fim da lista: soma tudo o que passou no filtro, mesmo o que não coube na tela */
 function histTot(it){const q=it.filter(t=>!isCanc(t)),S1=k=>sum(q.filter(t=>t.kind===k).map(t=>t.amount));if(!q.length)return'';
  const L=[['Gastos',S1('gasto')],['Receitas',S1('receita'),'pos'],['Guardado',S1('guardar')],['Retirado',S1('retirar')],['Antecipado em faturas',S1('antecip')]].filter(x=>x[1]>.004);
- const n=q.length,nf=[filNome(hC),{gasto:'Gastos',receita:'Receitas',guardar:'Guardar',retirar:'Retirar',antecip:'Antecipações',extra:'Só extras',cartao:'Só no cartão'}[hK],hQ.trim()&&`"${hQ.trim()}"`].filter(Boolean).join(' · ');
+ const n=q.length,nf=[filNome(hC),HK[hK],hQ.trim()&&`"${hQ.trim()}"`].filter(Boolean).join(' · ');
  return`<div class="htt"><div class="l"><b>Total${nf?' · '+esc(nf):''}</b><small>${n} ${n===1?'item':'itens'}</small></div>${(L.length?L:[['Gastos',0]]).map(([l,v,c])=>`<div class="l"><span>${l}</span><b class="num v ${c||''}">${brl(v)}</b></div>`).join('')}</div>`}
 function histList(){const it=histItems();
  if(hMode==='novos'){if(!it.length)return'<p class="empty">Nada por aqui com esses filtros. Quando você tocar em "Paguei", aparece aqui.</p>';
@@ -696,11 +699,17 @@ function histList(){const it=histItems();
  const S1=(k,q)=>sum(q.filter(t=>t.kind===k).map(t=>t.amount)),vis=it.slice(0,400),days=[...new Set(vis.map(hDia))].sort(),gua=S1('guardar',it);
  const topo=hFut()?`<div class="kp" style="margin-bottom:4px">${kp('Receitas',brl(S1('receita',it)),'pos')}${kp('Gastos',brl(S1('gasto',it)))}${gua?kp('Guardou',brl(gua)):''}</div>`:'';
  return topo+hMover(it)+days.map(d=>{const ts=vis.filter(t=>hDia(t)===d),out=S1('gasto',ts),inn=S1('receita',ts);return`<h3 style="font-size:15px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px"><span>${fdate(d)}${d===today()?' · hoje':''}</span><span class="num mute" style="font-weight:500">${inn?`<span class="pos">+${brl(inn)}</span> · `:''}${out?'−'+brl(out):''}</span></h3><div class="card" style="padding-block:4px">${ul(ts.map(t=>hRowH(t)),'')}</div>`}).join('')+(it.length>400?`<p class="mute" style="font-size:13px">Mostrando 400 de ${it.length}. Diminua o período ou use os filtros.</p>`:'')+(histTot(it)&&`<div class="card" style="margin-top:18px;padding-block:2px 12px">${histTot(it)}</div>`)}
+const HK={gasto:'Gastos',receita:'Receitas',guardar:'Guardar',retirar:'Retirar',antecip:'Antecipações',extra:'Só extras',cartao:'Só no cartão'};let hBus=false,hFil=false;
+const LUPA='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>';
+function openTipo(){dlg.innerHTML=`<form method="dialog"><h3>Tipo</h3><div style="margin-top:12px">${[['','Todos os tipos'],...Object.entries(HK)].map(([k,l])=>`<button type="button" class="pki${hK===k?' on':''}" data-v="${k}"${hK===k?' aria-current="true"':''}>${l}</button>`).join('')}</div><div class="dl-acts"><button class="btn">Fechar</button></div></form>`;
+ dlg.querySelectorAll('.pki').forEach(b=>b.onclick=()=>{hK=b.dataset.v;dlg.close();render();$('hK').focus({preventScroll:true})});showDlg();dlg.scrollTop=0}
 function rHist(){hC=filVale(hC);
- return`<div class="chips"><button class="sm${hMode==='data'?' on':''}" data-hm="data">Mês</button><button class="sm${hMode==='novos'?' on':''}" data-hm="novos">Tudo</button><button class="sm${hMode==='custom'?' on':''}" data-hm="custom">Personalizado</button></div>
+ const at=[HK[hK],filNome(hC)].filter(Boolean).join(' · ');
+ return`<div class="chips hbar"><button class="sm${hMode==='data'?' on':''}" data-hm="data">Mês</button><button class="sm${hMode==='novos'?' on':''}" data-hm="novos">Tudo</button><button class="sm${hMode==='custom'?' on':''}" data-hm="custom">Personalizado</button><button class="sm ic${hBus?' on':''}" id="hLu" aria-label="Buscar" title="Buscar" aria-expanded="${hBus}">${LUPA}</button><button class="sm fl${hFil?' on':''}${at?' tem':''}" id="hFi" aria-expanded="${hFil}">Filtros</button></div>
+ ${hBus?`<input id="hQ" type="search" placeholder="Buscar: almoço, mercado, salário…" aria-label="Buscar no histórico" value="${esc(hQ)}" style="margin-top:10px">`:''}
+ ${hFil?`<div class="hfl"><button type="button" class="pkb" id="hK" data-pk="hK" aria-haspopup="dialog" aria-label="Tipo: ${HK[hK]||'Todos os tipos'}"><span>${HK[hK]||'Todos os tipos'}</span><span class="ar" aria-hidden="true">›</span></button>${pkBtn('hC','Categoria')}</div>`:''}
+ ${at?`<div class="hat"><span>Mostrando só <b>${esc(at)}</b></span><button type="button" id="hLi">Limpar</button></div>`:''}
  ${hMode==='custom'?`<div class="row2"><div><label for="hA">De</label><input type="date" id="hA" value="${hA}"></div><div><label for="hB">Até</label><input type="date" id="hB" value="${hB}"></div></div>`:''}
- <input id="hQ" type="search" placeholder="Buscar: almoço, mercado, salário…" value="${esc(hQ)}" style="margin-top:12px">
- <div class="row2" style="margin-top:8px"><select id="hK" aria-label="Tipo"><option value="">Todos os tipos</option>${[['gasto','Gastos'],['receita','Receitas'],['guardar','Guardar'],['retirar','Retirar'],['antecip','Antecipações'],['extra','Só extras'],['cartao','Só no cartão']].map(([k,l])=>`<option value="${k}"${hK===k?' selected':''}>${l}</option>`).join('')}</select>${pkBtn('hC','Categoria')}</div>
  ${hMode==='data'?`<div class="mnav"><button class="sm" data-hmm="-1" aria-label="Mês anterior" style="min-width:44px">‹</button><h2>${mName(hM)}</h2><button class="sm" data-hmm="1" aria-label="Próximo mês" style="min-width:44px">›</button></div>`:hMode==='custom'?'<p class="mute" style="font-size:13px;margin:10px 0 0">Tudo do período: o que já foi e o que ainda vai acontecer.</p>':'<p class="mute" style="font-size:13px;margin:10px 0 0">Tudo o que já foi pago ou recebido, de todas as datas, o mais recente primeiro.</p>'}
  <div id="hList" style="margin-top:10px">${hMode==='novos'?`<div class="card">${histList()}</div>`:histList()}</div>`}
 const TITLES={hist:'Histórico',hoje:'Hoje',agenda:'Agenda',painel:'Painel',guardado:'Guardado',ajustes:'Ajustes'};
@@ -1066,7 +1075,7 @@ document.addEventListener('click',ev=>{
  else if(D.newon)openTx(null,{date:D.newon});
  else if(D.lv)openLib(D.lv);
  else if(D.lc)openTx(null,{kind:'gasto',cat:D.lc});
- else if(D.hm){hMode=D.hm;hLim=200;render()}else if(t.id==='hMais'){hLim+=200;const y=scrollY;render();scrollTo(0,y)}else if(D.hmm){hM=addM(hM,+D.hmm);render()}
+ else if(D.hm){hMode=D.hm;hLim=200;render()}else if(t.id==='hLu'){hBus=!hBus;if(!hBus)hQ='';render();$(hBus?'hQ':'hLu').focus({preventScroll:true})}else if(t.id==='hFi'){hFil=!hFil;render();$('hFi').focus({preventScroll:true})}else if(t.id==='hLi'){hK=hC='';render();$('hFi').focus({preventScroll:true})}else if(t.id==='hMais'){hLim+=200;const y=scrollY;render();scrollTo(0,y)}else if(D.hmm){hM=addM(hM,+D.hmm);render()}
  else if(D.day){selDay=D.day;render()}
  else if(D.m){calM=addM(calM,+D.m);selDay=calM+'-01';render()}
  else if(D.per){per=D.per;render()}else if(D.mode){mode=D.mode;render()}else if(D.cpv){cpV=D.cpv;render()}else if(t.id==='dnB')openDn()
@@ -1093,7 +1102,6 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.closest('dialog')
  if(t.id==='cA'||t.id==='cB'){if(t.id==='cA')cA=t.value;else cB=t.value;render()}
  else if((t.id==='evA'||t.id==='evB')&&t.value){if(t.id==='evA')evA=t.value;else evB=t.value;render()}
  else if((t.id==='hA'||t.id==='hB')&&t.value){if(t.id==='hA')hA=t.value;else hB=t.value;render()}
- else if(t.id==='hK'){hK=t.value;render()}
  else if(t.id==='imC'){imC=t.value;render()}
  else if((t.id==='imA'||t.id==='imZ')&&t.value){if(t.id==='imA')imA=t.value;else imZ=t.value;render()}
  else if(t.id==='prF'){prF=t.value;render()}
