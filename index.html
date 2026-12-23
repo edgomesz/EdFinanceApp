@@ -168,6 +168,8 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .hbar .ic{width:36px;padding:0;display:inline-grid;place-content:center}.hbar .fl{position:relative;display:inline-flex;align-items:center;gap:6px}.hbar .fl.tem::after{content:"";position:absolute;top:-1px;right:1px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
 @media(max-width:420px){.hbar{gap:5px}.hbar .sm:not(.ic){font-size:13px;padding:0 9px}}
 .hfl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.hfl .pkb{min-height:40px;font-size:14px;padding:6px 12px;background:var(--card)}.hat{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--mute)}.hat b{color:var(--ink);font-weight:600}.hat button{border:0;background:none;min-height:36px;padding:0 4px;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px;flex:none}
+.hdw{color:var(--ink);font-weight:500}.hx{border:0;background:none;padding:0;text-align:left;cursor:pointer;min-height:44px}.tx .hit{display:block;margin-top:4px;font-size:14px;color:var(--mute)}.hit>span:not(.ar){color:var(--ink)}.it .hit b{display:inline;font-weight:500}.hx .ar{display:inline-block;color:var(--mute);margin-left:4px;transition:transform .2s}.hx[aria-expanded=true] .ar{transform:rotate(90deg)}
+.hxd{flex:1 0 100%;padding:0 0 2px 20px;font-size:13px;color:var(--mute)}.hxd[hidden]{display:none}.hxd p{margin:0}.hxd ul{list-style:none;margin:0 0 6px;padding:0;font-size:14px;color:var(--ink)}.hxd li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.hxd li>.num{flex:none}
 .dst{font-size:14px;color:var(--mute);margin:10px 0 0}
 </style>
 <script>
@@ -695,23 +697,30 @@ function histItems(){const q=hQ.trim().toLowerCase(),cs=S.sets.find(x=>x.id===hC
  /* sempre pela data, da mais nova para a mais antiga; quando foi lançado só desempata no mesmo dia */
  const[a,b]=hMode==='novos'?['0000','9999']:hRange();return it.filter(t=>{const d=hDia(t);return d>=a&&d<=b}).sort((x,y)=>hDia(x)<hDia(y)?1:hDia(x)>hDia(y)?-1:payTs(y)-payTs(x)||(y.at||0)-(x.at||0))}
 const fdt=ms=>new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const pWord=t=>semGasto(t)?'devolvido':isCard(t)?'comprado':t.kind==='receita'?'recebido':t.kind==='gasto'?'pago':'feito';
-const hInfo=t=>{const a=[];if(t.paidAt)a.push((isCard(t)?'fatura paga':pWord(t))+' em '+fdt(t.paidAt));if(t.at)a.push('lançado em '+fdt(t.at));if(t.edited)a.push('editado em '+fdt(t.edited));return a.length?' · '+a.join(' · '):''};
+/* dia no Histórico: Sab 22/8 (com o ano, se for outro) */
+const hFd=s=>{const d=pd(s),y=s.slice(0,4);return`<span class="hdw">${['Dom','Seg','Ter','Qua','Qui','Sex','Sab'][d.getDay()]}</span> ${d.getDate()}/${d.getMonth()+1}${y===today().slice(0,4)?'':'/'+y}`};
+/* detalhes da compra: só aparecem ao tocar nela */
+const hAb=new Set(),hQd=ms=>{const d=new Date(ms),y=d.getFullYear();return`${d.getDate()}/${d.getMonth()+1}${y===new Date().getFullYear()?'':'/'+y} às ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function hDet(t){const a=[],ed=t.edited?' (editado)':'';if(t.loc)a.push('Comprado em '+esc(t.loc));if(isCard(t))a.push('Cartão '+esc(card(t.pay).name));if(t.at)a.push('Lançado em '+hQd(t.at)+ed);else if(ed)a.push('Editado');if(t.paidAt&&(isCard(t)||!t.at||ds(new Date(t.paidAt))!==ds(new Date(t.at))))a.push((isCard(t)?'Fatura paga em ':t.kind==='receita'?'Recebido em ':t.kind==='gasto'?'Pago em ':'Feito em ')+hQd(t.paidAt));
+ if(+t.lib>0)a.push(brl(t.lib)+' devolvido ao saldo');if(t.series)a.push('Faz parte de uma repetição');
+ return((t.items||[]).length?`<ul>${itLinhas(t,1)}</ul>`:'')+a.map(x=>`<p>${x}</p>`).join('')}
 /* nos filtros Impostos e Frete, o valor em destaque é o deles, com o total da compra ao lado */
-const hRowH=(t,sd)=>txRow(t,sd,1).replace(hEx()?/<span class="num [a-z]*">[^<]*<\/span><span class="acts">/:'\0',()=>`<span class="num" style="text-align:right">${brl(exIt(t.items,hEx()))}<small style="display:block;font-size:12px">de ${brl(t.amount)}</small></span><span class="acts">`).replace('</small></div>',esc(hInfo(t))+'</small></div>');
+const hRowH=t=>{const quando=hFd(hDia(t));if(isCanc(t))return txRow(t,1,1).replace(fdate(t.date),()=>quando);const h=hDet(t),ab=hAb.has(t.id),n=itNomes(t),c=t.kind==='gasto'||t.kind==='receita'?cat(t.cat).name:tWhere(t),ar=h?' <span class="ar" aria-hidden="true">›</span>':'',
+  tx=`<b>${esc(tName(t))}</b><small>${quando} · ${esc(c)}${n.length?'':ar}</small>${n.length?`<span class="hit">${n.length} ${n.length>1?'itens':'item'}: <span>${esc(n[0])}${n.length>1?` <b>+${n.length-1}</b>`:''}</span>${ar}</span>`:''}`;
+ let o=txRow(t,0,1).replace(/<div class="tx">[\s\S]*?<\/div>/,()=>h?`<button type="button" class="tx hx" data-hx="${t.id}" aria-expanded="${ab}">${tx}</button>`:`<div class="tx">${tx}</div>`).replace(/<details class="src itd">[\s\S]*<\/details>/,'').replace(/<\/li>$/,()=>(h?`<div class="hxd"${ab?'':' hidden'}>${h}</div>`:'')+'</li>');
+ if(hEx())o=o.replace(/<span class="num [a-z]*">[^<]*<\/span><span class="acts">/,()=>`<span class="num" style="text-align:right">${brl(exIt(t.items,hEx()))}<small style="display:block;font-size:12px">de ${brl(t.amount)}</small></span><span class="acts">`);return o};
 const hMover=it=>{const c=hC&&S.cats.find(x=>x.id===hC),n=it.filter(t=>t.cat===hC).length,o=c?S.cats.filter(x=>!x.arq&&x.id!==c.id&&(x.kind==='receita')===(c.kind==='receita')):[];return c&&n&&o.length&&hMode!=='novos'?`<details class="src" style="border:0"><summary><span class="mute" style="font-size:14px">Mudar a categoria destes ${n} lançamentos <span class="ar" aria-hidden="true">›</span></span></summary><div class="bulk" style="margin:0 0 10px"><select id="bulkTo" aria-label="Nova categoria">${o.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="sm pri" id="bulkGo">Mover</button></div></details>`:''};
 /* total no fim da lista: soma tudo o que passou no filtro, mesmo o que não coube na tela */
 function histTot(it){const q=it.filter(t=>!isCanc(t)),S1=k=>sum(q.filter(t=>t.kind===k).map(t=>t.amount));if(!q.length)return'';
  const L=hEx()?[[hK==='frete'?'Frete pago':'Impostos pagos',sum(q.map(t=>exIt(t.items,hEx())))],['Total dessas compras',S1('gasto')]]:[['Gastos',S1('gasto')],['Receitas',S1('receita'),'pos'],['Guardado',S1('guardar')],['Retirado',S1('retirar')],['Antecipado em faturas',S1('antecip')]].filter(x=>x[1]>.004);
  const n=q.length,nf=[filNome(hC),HK[hK],hQ.trim()&&`"${hQ.trim()}"`].filter(Boolean).join(' · ');
  return`<div class="htt"><div class="l"><b>Total${nf?' · '+esc(nf):''}</b><small>${n} ${n===1?'item':'itens'}</small></div>${(L.length?L:[['Gastos',0]]).map(([l,v,c])=>`<div class="l"><span>${l}</span><b class="num v ${c||''}">${brl(v)}</b></div>`).join('')}</div>`}
+/* uma lista só, por compra; a data vai embaixo do nome */
 function histList(){const it=histItems();
- if(hMode==='novos'){if(!it.length)return'<p class="empty">Nada por aqui com esses filtros. Quando você tocar em "Paguei", aparece aqui.</p>';
-  return`<ul class="list">${it.slice(0,hLim).map(t=>hRowH({...t,date:hDia(t)},1)).join('')}</ul>${it.length>hLim?`<button class="btn" id="hMais" style="margin:10px 0">Mostrar mais (${it.length-hLim})</button>`:''}${histTot(it)}`}
- if(!it.length)return`<p class="empty">${hMode==='custom'?'Nada neste período com esses filtros.':'Nada pago neste mês com esses filtros.'}</p>`;
- const S1=(k,q)=>sum(q.filter(t=>t.kind===k).map(t=>t.amount)),vis=it.slice(0,400),days=[...new Set(vis.map(hDia))].sort().reverse(),gua=S1('guardar',it);
- const topo=hFut()&&!hEx()?`<div class="kp" style="margin-bottom:4px">${kp('Receitas',brl(S1('receita',it)),'pos')}${kp('Gastos',brl(S1('gasto',it)))}${gua?kp('Guardou',brl(gua)):''}</div>`:'';
- return topo+hMover(it)+days.map(d=>{const ts=vis.filter(t=>hDia(t)===d),out=hEx()?sum(ts.map(t=>exIt(t.items,hEx()))):S1('gasto',ts),inn=S1('receita',ts);return`<h3 style="font-size:15px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px"><span>${fdate(d)}${d===today()?' · hoje':''}</span><span class="num mute" style="font-weight:500">${inn?`<span class="pos">+${brl(inn)}</span> · `:''}${out?'−'+brl(out):''}</span></h3><div class="card" style="padding-block:4px">${ul(ts.map(t=>hRowH(t)),'')}</div>`}).join('')+(it.length>400?`<p class="mute" style="font-size:13px">Mostrando 400 de ${it.length}. Diminua o período ou use os filtros.</p>`:'')+(histTot(it)&&`<div class="card" style="margin-top:18px;padding-block:2px 12px">${histTot(it)}</div>`)}
+ if(!it.length)return`<div class="card"><p class="empty">${hMode==='novos'?'Nada por aqui com esses filtros. Quando você tocar em "Paguei", aparece aqui.':hMode==='custom'?'Nada neste período com esses filtros.':'Nada pago neste mês com esses filtros.'}</p></div>`;
+ const S1=k=>sum(it.filter(t=>t.kind===k).map(t=>t.amount)),gua=S1('guardar');
+ const topo=hFut()&&!hEx()?`<div class="kp" style="margin-bottom:10px">${kp('Receitas',brl(S1('receita')),'pos')}${kp('Gastos',brl(S1('gasto')))}${gua?kp('Guardou',brl(gua)):''}</div>`:'';
+ return topo+hMover(it)+`<div class="card"><ul class="list">${it.slice(0,hLim).map(hRowH).join('')}</ul>${it.length>hLim?`<button class="btn" id="hMais" style="margin:10px 0">Mostrar mais (${it.length-hLim})</button>`:''}${histTot(it)}</div>`}
 const HK={gasto:'Gastos',receita:'Receitas',guardar:'Guardar',retirar:'Retirar',antecip:'Antecipações',extra:'Só extras',cartao:'Só no cartão',imposto:'Impostos',frete:'Frete'};let hBus=false,hFil=false;
 const LUPA='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg>';
 /* Impostos e Frete só entram na lista se houver algum no período que está na tela */
@@ -725,7 +734,7 @@ function rHist(){hC=filVale(hC);
  ${at?`<div class="hat"><span>Mostrando só <b>${esc(at)}</b></span><button type="button" id="hLi">Limpar</button></div>`:''}
  ${hMode==='custom'?`<div class="row2"><div><label for="hA">De</label><input type="date" id="hA" value="${hA}"></div><div><label for="hB">Até</label><input type="date" id="hB" value="${hB}"></div></div>`:''}
  ${hMode==='data'?`<div class="mnav"><button class="sm" data-hmm="-1" aria-label="Mês anterior" style="min-width:44px">‹</button><h2>${mName(hM)}</h2><button class="sm" data-hmm="1" aria-label="Próximo mês" style="min-width:44px">›</button></div>`:hMode==='custom'?'<p class="mute" style="font-size:13px;margin:10px 0 0">Tudo do período: o que já foi e o que ainda vai acontecer.</p>':'<p class="mute" style="font-size:13px;margin:10px 0 0">Tudo o que já foi pago ou recebido, de todas as datas, o mais recente primeiro.</p>'}
- <div id="hList" style="margin-top:10px">${hMode==='novos'?`<div class="card">${histList()}</div>`:histList()}</div>`}
+ <div id="hList" style="margin-top:10px">${histList()}</div>`}
 const TITLES={hist:'Histórico',hoje:'Hoje',agenda:'Agenda',painel:'Painel',guardado:'Guardado',ajustes:'Ajustes'};
 function render(){
  $('hdate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('htitle').textContent=TITLES[tab];
@@ -1091,7 +1100,8 @@ document.addEventListener('click',ev=>{
  else if(D.newon)openTx(null,{date:D.newon});
  else if(D.lv)openLib(D.lv);
  else if(D.lc)openTx(null,{kind:'gasto',cat:D.lc});
- else if(D.hm){hMode=D.hm;hLim=200;render()}else if(t.id==='hLu'){hBus=!hBus;if(!hBus)hQ='';render();$(hBus?'hQ':'hLu').focus({preventScroll:true})}else if(t.id==='hFi'){hFil=!hFil;render();$('hFi').focus({preventScroll:true})}else if(t.id==='hLi'){hK=hC='';render();$('hFi').focus({preventScroll:true})}else if(t.id==='hMais'){hLim+=200;const y=scrollY;render();scrollTo(0,y)}else if(D.hmm){hM=addM(hM,+D.hmm);render()}
+ else if(D.hm){hMode=D.hm;hLim=200;render()}else if(D.hx){const a=!hAb.has(D.hx);a?hAb.add(D.hx):hAb.delete(D.hx);t.setAttribute('aria-expanded',a);t.closest('li').querySelector('.hxd').hidden=!a}
+ else if(t.id==='hLu'){hBus=!hBus;if(!hBus)hQ='';render();$(hBus?'hQ':'hLu').focus({preventScroll:true})}else if(t.id==='hFi'){hFil=!hFil;render();$('hFi').focus({preventScroll:true})}else if(t.id==='hLi'){hK=hC='';render();$('hFi').focus({preventScroll:true})}else if(t.id==='hMais'){hLim+=200;const y=scrollY;render();scrollTo(0,y)}else if(D.hmm){hM=addM(hM,+D.hmm);render()}
  else if(D.day){selDay=D.day;render()}
  else if(D.m){calM=addM(calM,+D.m);selDay=calM+'-01';render()}
  else if(D.per){per=D.per;render()}else if(D.mode){mode=D.mode;render()}else if(D.cpv){cpV=D.cpv;render()}else if(t.id==='dnB')openDn()
@@ -1112,7 +1122,7 @@ document.addEventListener('click',ev=>{
  else if(t.id==='cpy'){(navigator.clipboard?navigator.clipboard.writeText(JSON.stringify(S)):Promise.reject()).then(()=>{S.lastBackup=today();save();render();toast('Copiado. Cole no WhatsApp ou numa nota.')}).catch(()=>toast('Não consegui copiar'))}
  else if(t.id==='pst')openPaste();
 });
-document.addEventListener('input',ev=>{if(ev.target.id==='prQ'){prQ=ev.target.value;$('prL').innerHTML=prLista()}else if(ev.target.id==='hQ'){hQ=ev.target.value;const L=$('hList');if(L)L.innerHTML=hMode==='novos'?`<div class="card">${histList()}</div>`:histList()}});
+document.addEventListener('input',ev=>{if(ev.target.id==='prQ'){prQ=ev.target.value;$('prL').innerHTML=prLista()}else if(ev.target.id==='hQ'){hQ=ev.target.value;const L=$('hList');if(L)L.innerHTML=histList()}});
 document.addEventListener('mouseover',ev=>{showTip(ev.target)});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.closest('dialog'))return;
  if(t.id==='cA'||t.id==='cB'){if(t.id==='cA')cA=t.value;else cB=t.value;render()}
