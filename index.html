@@ -230,7 +230,7 @@ function save(){if(S.tx.some(isCanc)){const v=new Set([...S.libs.map(l=>l.id),..
 const DSC='https://www.googleapis.com/auth/drive.file';
 let drvBusy='',drvTok=null,drvIds={},DRV={};try{DRV=JSON.parse(localStorage.getItem('meu-fluxo-drive'))||{}}catch(e){}if(!DRV.dev){DRV.dev=uid();try{localStorage.setItem('meu-fluxo-drive',JSON.stringify(DRV))}catch(e){}}
 const mNom=ym=>new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString('pt-BR',{month:'long'});
-let hA=mStart(today()),hB=mEnd(today()),hMode='data',hLim=200,hM=today().slice(0,7),hQ='',hK='',hC='',tab='hoje',calM=today().slice(0,7),selDay=today(),per='mes',mode='prev',cA=mStart(today()),cB=mEnd(today()),cpV='foi',cmpA='',cmpB='__guard',yrV=String(new Date().getFullYear()),evP='mes',evO=0,evA=addD(today(),-29),evB=today();
+let hA=mStart(today()),hB=mEnd(today()),hMode='data',hLim=200,hM=today().slice(0,7),hQ='',hK='',hC='',tab='hoje',calM=today().slice(0,7),selDay=today(),per='mes',mode='real',cA=mStart(today()),cB=mEnd(today()),cpV='foi',cmpA='',cmpB='__guard',yrV=String(new Date().getFullYear()),evP='mes',evO=0,evA=addD(today(),-29),evB=today();
 
 const cat=id=>S.cats.find(c=>c.id===id)||{name:'Sem categoria',color:'#9aa0a6',kind:'gasto'};
 const arqT=c=>c.arq&&!c.sys?' <small>· arquivada</small>':'';
@@ -465,7 +465,7 @@ function rEvo(months){
  evF=filVale(evF);const nF=filNome(evF);
  const filtro=`<label for="evF" style="margin-top:0">Mostrar</label><div style="margin-bottom:12px">${pkBtn('evF')}</div>`;
  const box=h=>`<h2>Gastos no tempo</h2><div class="card">${filtro}${chips}${h}</div>`;
- const pe=`<p class="mute" style="font-size:13px;margin:10px 0 0">Aqui a compra no cartão aparece no dia da compra, não no vencimento da fatura.${mode==='prev'?' Inclui os gastos previstos; para ver só os feitos, escolha "Só o que já aconteceu" no topo.':''}</p>`;
+ const pe=`<p class="mute" style="font-size:13px;margin:10px 0 0">Aqui a compra no cartão aparece no dia da compra, não no vencimento da fatura.${mode==='prev'?' Inclui os gastos previstos; para ver só os feitos, escolha "Histórico" no topo.':''}</p>`;
  if(evP==='12'){if(!evF)return box(mbars(months));
   const ms=months.map(m=>({m:m.m,v:sum(evTx(m.m+'-01',mEnd(m.m+'-01')).map(x=>x.amount))})),T=sum(ms.map(m=>m.v)),mx=Math.max(1,...ms.map(m=>m.v)),n=ms.filter(m=>m.v>0).length;
   return box(T?`<div class="chart"><div class="mb ev7">${ms.map(m=>{const tp=esc(mName(m.m)+': '+brl(m.v));return`<button class="mc" data-tip="${tp}" data-d="${esc(mName(m.m))}" data-v="${esc(brl(m.v))}" aria-label="${tp}"><span class="bs"><i class="${m.m>today().slice(0,7)?'fut':''}" style="height:${m.v/mx*88}%">${m.v?`<b class="num">${k0(m.v)}</b>`:''}</i></span></button>`}).join('')}</div><div class="xm">${ms.map(m=>`<span>${mLbl(m.m)}</span>`).join('')}</div><p class="tip tg">Toque num mês para ver o valor.</p></div><div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr))">${kp('Total nos 12 meses',brl(T))}${kp('Média dos meses com gasto',brl(T/n))}</div>${pe}`:`<p class="empty">Nenhum gasto de ${esc(nF)} nestes 12 meses.</p>`)}
@@ -488,7 +488,8 @@ function rEvo(months){
  return box(`${head}<div class="chart">${tot?g:`<p class="empty">Nenhum gasto${nF?' de '+esc(nF):''} neste período.</p>`}${tot&&hasF?`<div class="leg">${pts.length<=7?'Cor clara':'Linha tracejada'}: gastos previstos, ainda por vir.</div>`:''}<p class="tip tg">${tot?`Toque ou passe o dedo no gráfico para ver cada ${by}.`:''}</p></div>
  <div class="kp">${kp(hasF?'Total com previstos':'Total gasto',brl(tot))}${kp('Média por dia',brl(tot/dias))}${kp((by==='semana'?'Maior semana':by==='mês'?'Maior mês':'Maior dia')+(tot?' · '+(big.a===big.b?sh(big.a):big.l):''),brl(big.v))}${kp(evP==='mes'?'Mês anterior':'Período anterior',brl(ant))}</div>
  ${pe}`)}
-const pvSeg=()=>`<div class="seg" style="margin:4px 0 12px">${[['geral','Despesas'],['rec','Receitas'],['anos','Anos']].map(([k,l])=>`<button class="btn${pvw===k?' pri':''}" data-pv="${k}" aria-pressed="${pvw===k}">${l}</button>`).join('')}</div>`;
+const mdSeg=()=>`<div class="chips" style="margin-top:10px">${[['real','Histórico'],['prev','Previsão']].map(([k,l])=>`<button class="sm${mode===k?' on':''}" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
+const pvSeg=()=>`<div class="seg" style="margin:4px 0 12px">${[['geral','Despesas'],['rec','Receitas']].map(([k,l])=>`<button class="btn${pvw===k?' pri':''}" data-pv="${k}" aria-pressed="${pvw===k}">${l}</button>`).join('')}</div>`;
 function rReceitas(){
  const[a,b]=range(),all=mode==='prev',t=today(),vis=x=>x.kind==='receita'&&(all||x.done),inR=(x,y)=>S.tx.filter(q=>vis(q)&&q.date>=x&&q.date<=y),tot=q=>sum(q.map(x=>x.amount));
  const[pa,pb]=per==='mes'||per==='passado'?[addM(a.slice(0,7),-1)+'-01',addD(a,-1)]:per==='ano'?[(+a.slice(0,4)-1)+'-01-01',(+a.slice(0,4)-1)+'-12-31']:[addD(a,-diffD(a,b)-1),addD(a,-1)];
@@ -502,7 +503,7 @@ function rReceitas(){
  const P=[['mes','Este mês'],['passado','Mês passado'],['7','7 dias'],['30','30 dias'],['ano','Este ano'],['custom','Personalizado']];
  return`${pvSeg()}<div class="chips">${P.map(([k,l])=>`<button class="sm${per===k?' on':''}" data-per="${k}">${l}</button>`).join('')}</div>
  ${per==='custom'?`<div class="row2"><div><label for="cA">De</label><input type="date" id="cA" value="${cA}"></div><div><label for="cB">Até</label><input type="date" id="cB" value="${cB}"></div></div>`:''}
- <div class="chips" style="margin-top:10px"><button class="sm${all?' on':''}" data-mode="prev">Tudo (recebido + previsto)</button><button class="sm${all?'':' on'}" data-mode="real">Só o que já recebi</button></div>
+ ${mdSeg()}
  <p class="mute" style="margin:10px 0 0">${fdate(a)} até ${fdate(b)}</p>
  <div class="kp">${kp(all?'Total de receitas':'Total recebido',brl(T),'pos')}${all?kp('Já recebi',brl(feito)):kp('Recebimentos',list.length)}${all?kp('Ainda a receber',brl(T-feito)):''}${kp(nAnt,brl(tot(ant)))}${all?'':kp('Fontes',src.filter(x=>x.v>0).length)}</div>
  <h2>De onde vem</h2><div class="card">${donut(topN(src.map(x=>({l:x.c.name,v:x.v,c:x.c.color}))),'R$ '+k0(T),'em receitas')}</div>
@@ -521,7 +522,7 @@ function rAnos(){
  const tab=(kind,ruim)=>{const ids=S.cats.filter(c=>(kind==='receita')===(c.kind==='receita')).map(c=>({c,a:A.cat[c.id]||0,b:cmp?B.cat[c.id]||0:0})).filter(x=>x.a>.004||x.b>.004).sort((x,y)=>y.a-x.a);
   return ids.length?`<table><thead><tr><th>Categoria</th>${cmp?`<th>${Y-1}</th>`:''}<th>${Y}</th>${cmp?'<th>Diferença</th>':'<th>Por mês</th>'}</tr></thead><tbody>${ids.map(x=>{const d=x.a-x.b;return`<tr><td><span class="dot" style="background:${esc(x.c.color)}"></span> ${esc(x.c.name)}${arqT(x.c)}</td>${cmp?`<td>${n0(x.b)}</td>`:''}<td><b>${n0(x.a)}</b></td>${cmp?`<td class="${Math.abs(d)<.005?'':(d>0)!==!!ruim?'pos':'neg'}">${d>.5?'+':d<-.5?'−':''}${n0(Math.abs(d))}</td>`:`<td>${n0(nm?x.a/nm:0)}</td>`}</tr>`}).join('')}</tbody></table>`:'<p class="empty">Nada neste ano.</p>'};
  const st=y=>y>cy?'<br><small>previsto</small>':y===cy?'<br><small>andamento</small>':'';
- return`${pvSeg()}<div class="chips"><button class="sm${all?' on':''}" data-mode="prev">Tudo (feito + previsto)</button><button class="sm${all?'':' on'}" data-mode="real">Só o que já aconteceu</button></div>
+ return`<button class="sm" id="anV" style="margin-top:4px">‹ Voltar ao Painel</button>${mdSeg()}
  <h2>Comparar os anos</h2><div class="card">${mbars(L,x=>'Ano de '+x,x=>x,'Toque num ano para ver os valores.')}</div>
  <div class="card scroll" style="margin-top:10px"><table><thead><tr><th>Ano</th><th>Entrou</th><th>Saiu</th><th>Guardou</th><th>Sobrou</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${x.y}</b>${st(x.y)}</td><td class="pos">${n0(x.rec+x.ret)}</td><td>${n0(x.gas)}</td><td>${n0(x.net)}</td><td class="${x.sobra<0?'neg':''}">${n0(x.sobra)}</td></tr>`).join('')}</tbody></table><p class="mute" style="font-size:12px;margin:8px 0 0">Nas tabelas, valores em reais, sem os centavos.</p></div>
  <h2>Ver um ano</h2><div class="chips">${anos.map(y=>`<button class="sm${y===Y?' on':''}" data-yr="${y}">${y}</button>`).join('')}</div>
@@ -594,11 +595,14 @@ const dias=v=>{const n=Math.max(1,Math.round(v));return`~${n} dia${n===1?'':'s'}
 const ritTxt=h=>{const x=h&&ritmo(h);return x?` · a cada ${dias(x.cada)}${x.mud>0?' · mais frequente':x.mud<0?' · menos frequente':''}`:''};
 const varP=h=>{const a=h[0].u,z=h.at(-1).u;return h.length<2||!a?null:(z-a)/a};
 const varT=v=>v===null?'<span class="mute">1 compra</span>':Math.abs(v)<.0005?'<span class="mute">mesmo preço</span>':`<span class="${v>0?'neg':'pos'}">${v>0?'subiu':'caiu'} ${pct(Math.abs(v))}</span>`;
-function prLista(){const imp=h=>+sum(h.filter(x=>!prF||x.cat===prF).map(x=>x.im)).toFixed(2),m=comprasP(),q=norm(prQ),l=S.prods.map(p=>({p,h:m[p.id]||[]})).filter(x=>x.h.length&&(!prF||x.h.some(y=>y.cat===prF))&&norm(x.p.name).includes(q)).sort((a,b)=>a.h.at(-1).d<b.h.at(-1).d?1:a.h.at(-1).d>b.h.at(-1).d?-1:a.p.name.localeCompare(b.p.name));
- return l.length?`<ul class="list">${l.slice(0,100).map(({p,h})=>{const z=h.at(-1);return`<li class="goal"><button type="button" class="gh" data-pr="${p.id}" aria-haspopup="dialog"><span class="l"><b>${esc(p.name)}</b><span class="num">${brl(z.u)}<span class="ar" aria-hidden="true">›</span></span></span><span class="l"><small>${fd(z.d)}${z.loc?' · '+esc(z.loc):''}${ritTxt(h)}</small><small style="flex:none">${varT(varP(h))}</small></span>${imp(h)?`<small style="display:block;font-size:12px">Impostos: <span class="num">${brl(imp(h))}</span></small>`:''}</button></li>`}).join('')}</ul>${(v=>v?`<div class="prT"><span>Impostos pagos em todas as compras</span><span class="num">${brl(v)}</span></div>`:'')(sum(l.map(x=>imp(x.h))))}${l.length>100?`<p class="mute" style="font-size:13px">Mostrando 100 de ${l.length}. Use a busca.</p>`:''}`:'<p class="empty">Nenhum produto encontrado.</p>'}
-function rProdutos(){const m=comprasP(),n=S.prods.filter(p=>m[p.id]).length;if(!n&&!S.cats.some(c=>c.it&&!c.arq))return'';
- const cs=[...new Set(Object.values(m).flat().map(x=>x.cat))];if(prF&&!cs.includes(prF))prF='';
- return`<h2>Preço dos produtos</h2><div class="card" style="padding-block:8px"><button type="button" class="cjb" id="prB" style="width:100%;margin:0" aria-expanded="${prAb}"><span class="nm">${prAb?'Fechar':n?`Ver o preço de ${n} produto${n===1?'':'s'}`:'Como acompanhar preços'} <span class="ar" aria-hidden="true">›</span></span></button>${!prAb?'':!n?'<p class="empty">Ao lançar em uma categoria com itens, adicione os produtos. O preço de cada um aparece aqui.</p>':`<p class="mute" style="margin:0 0 8px;font-size:13px">Preço de 1 unidade ou 1 kg, em todas as suas compras. A variação é da primeira para a última.</p><div class="row2" style="${cs.length>1?'':'grid-template-columns:minmax(0,1fr)'}"><input id="prQ" type="search" placeholder="Buscar produto…" aria-label="Buscar produto" value="${esc(prQ)}">${cs.length>1?`<select id="prF" aria-label="Categoria"><option value="">Todas</option>${cs.map(c=>`<option value="${c}"${prF===c?' selected':''}>${esc(cat(c).name)}</option>`).join('')}</select>`:''}</div><div id="prL">${prLista()}</div>`}</div>`}
+/* só os produtos comprados no período do topo; a variação e o ritmo olham as compras de antes também */
+function prPer(){const[a,b]=range(),m=comprasP();return S.prods.map(p=>{const h=(m[p.id]||[]).filter(x=>x.d<=b);return{p,h,n:h.filter(x=>x.d>=a)}}).filter(x=>x.n.length)}
+function prLista(){const imp=x=>+sum(x.n.filter(y=>!prF||y.cat===prF).map(y=>y.im)).toFixed(2),q=norm(prQ),l=prPer().filter(x=>(!prF||x.n.some(y=>y.cat===prF))&&norm(x.p.name).includes(q)).sort((a,b)=>a.h.at(-1).d<b.h.at(-1).d?1:a.h.at(-1).d>b.h.at(-1).d?-1:a.p.name.localeCompare(b.p.name));
+ return l.length?`<ul class="list">${l.slice(0,100).map(x=>{const{p,h}=x,z=h.at(-1);return`<li class="goal"><button type="button" class="gh" data-pr="${p.id}" aria-haspopup="dialog"><span class="l"><b>${esc(p.name)}</b><span class="num">${brl(z.u)}<span class="ar" aria-hidden="true">›</span></span></span><span class="l"><small>${fd(z.d)}${z.loc?' · '+esc(z.loc):''}${ritTxt(h)}</small><small style="flex:none">${varT(varP(h))}</small></span>${imp(x)?`<small style="display:block;font-size:12px">Impostos: <span class="num">${brl(imp(x))}</span></small>`:''}</button></li>`}).join('')}</ul>${(v=>v?`<div class="prT"><span>Impostos pagos neste período</span><span class="num">${brl(v)}</span></div>`:'')(sum(l.map(imp)))}${l.length>100?`<p class="mute" style="font-size:13px">Mostrando 100 de ${l.length}. Use a busca.</p>`:''}`:'<p class="empty">Nenhum produto encontrado.</p>'}
+function rProdutos(){const m=comprasP(),L=prPer(),n=L.length,tem=S.prods.some(p=>m[p.id]);if(!tem&&!S.cats.some(c=>c.it&&!c.arq))return'';
+ if(tem&&!n)return`<h2>Preço dos produtos</h2><div class="card"><p class="mute" style="margin:0;font-size:14px">Nenhum produto comprado neste período. Para ver os de outras datas, mude o período no topo.</p></div>`;
+ const cs=[...new Set(L.flatMap(x=>x.n).map(x=>x.cat))];if(prF&&!cs.includes(prF))prF='';
+ return`<h2>Preço dos produtos</h2><div class="card" style="padding-block:8px"><button type="button" class="cjb" id="prB" style="width:100%;margin:0" aria-expanded="${prAb}"><span class="nm">${prAb?'Fechar':n?`Ver o preço de ${n} produto${n===1?'':'s'}`:'Como acompanhar preços'} <span class="ar" aria-hidden="true">›</span></span></button>${!prAb?'':!n?'<p class="empty">Ao lançar em uma categoria com itens, adicione os produtos. O preço de cada um aparece aqui.</p>':`<p class="mute" style="margin:0 0 8px;font-size:13px">Só o que você comprou no período escolhido no topo. Preço de 1 unidade ou 1 kg. A variação é desde a sua primeira compra.</p><div class="row2" style="${cs.length>1?'':'grid-template-columns:minmax(0,1fr)'}"><input id="prQ" type="search" placeholder="Buscar produto…" aria-label="Buscar produto" value="${esc(prQ)}">${cs.length>1?`<select id="prF" aria-label="Categoria"><option value="">Todas</option>${cs.map(c=>`<option value="${c}"${prF===c?' selected':''}>${esc(cat(c).name)}</option>`).join('')}</select>`:''}</div><div id="prL">${prLista()}</div>`}</div>`}
 function openProd(id){const p=S.prods.find(x=>x.id===id),h=comprasP()[id]||[];if(!p||!h.length)return;const z=h.at(-1),a=h.at(-2),mi=h.reduce((x,y)=>y.u<x.u?y:x),ma=h.reduce((x,y)=>y.u>x.u?y:x),on=x=>`${brl(x.u)}<small style="display:block;font-weight:400;white-space:normal">${fd(x.d)}${x.loc?' · '+esc(x.loc):''}</small>`;
  dlg.innerHTML=`<form method="dialog"><h3 tabindex="-1" id="pT" style="outline:0">${esc(p.name)}</h3><div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr))">${kp('Último preço',on(z))}${kp('Desde a primeira compra',`<span style="white-space:normal">${varT(varP(h))}</span>`)}${kp('Mais barato',on(mi))}${kp('Mais caro',on(ma))}${(()=>{const x=ritmo(h);if(!x)return'';const sm=t=>`<small style="display:block;font-weight:400;white-space:normal">${t}</small>`;return kp('Você compra a cada',dias(x.cada)+sm(`Média de ${x.n} compras`+(x.ult>0?`. Última há ${x.ult} dia${x.ult===1?'':'s'}`:x.ult===0?'. Última hoje':'')))+kp('Seu ritmo',x.antes?`<span style="white-space:normal">${x.mud>0?'Mais frequente':x.mud<0?'Menos frequente':'Sem mudança'}</span>`+sm(`Antes a cada ${dias(x.antes)}, agora ${dias(x.agora)}`):'–'+sm('Aparece a partir da 3ª compra'))+(x.um?(x.um>=1?kp('Quanto dura com você',dias(x.um)+sm('Cada unidade ou kg')):kp('Você usa por dia','~'+qtd(+(1/x.um).toFixed(1))+sm('Unidades ou kg')))+kp('Consumo por mês','~'+qtd(30/x.um>=10?Math.round(30/x.um):+(30/x.um).toFixed(1))+sm(`Leva em média ${qtd(+x.med.toFixed(1))} por compra`)):'')})()}</div>
  ${a?`<p class="mute" style="font-size:14px;margin:10px 0">Em relação à compra anterior: ${varT(varP([a,z]))}.</p>`+line(h.map(x=>({v:x.u,l:fd(x.d)+(x.loc?' · '+x.loc:''),s:fd(x.d)})),'var(--s2)',false):'<p class="note">Na próxima compra deste produto, o app começa a mostrar se o preço subiu ou caiu e de quantos em quantos dias você compra.</p>'}
@@ -625,7 +629,7 @@ function rPainel(){
  const P=[['mes','Este mês'],['passado','Mês passado'],['7','7 dias'],['30','30 dias'],['ano','Este ano'],['custom','Personalizado']];
  return`${pvSeg()}${!S.tx.length?'<p class="note">O Painel se preenche sozinho com o que você lançar no "+ Lançar".</p>':''}<div class="chips">${P.map(([k,l])=>`<button class="sm${per===k?' on':''}" data-per="${k}">${l}</button>`).join('')}</div>
  ${per==='custom'?`<div class="row2"><div><label for="cA">De</label><input type="date" id="cA" value="${cA}"></div><div><label for="cB">Até</label><input type="date" id="cB" value="${cB}"></div></div>`:''}
- <div class="chips" style="margin-top:10px"><button class="sm${mode==='prev'?' on':''}" data-mode="prev">Tudo (feito + previsto)</button><button class="sm${mode==='real'?' on':''}" data-mode="real">Só o que já aconteceu</button></div>
+ ${mdSeg()}
  <p class="mute" style="margin:10px 0 0">${fdate(a)} até ${fdate(b)}${A.bud?` · inclui ${brl(A.bud)} que ainda resta nos orçamentos`:''}</p>
  <div class="kp">${kp('Entrou',brl(A.rec+A.ret),'pos')}${kp('Saiu (gastos)',brl(A.gas))}${kp('Guardado',brl(A.net))}${kp('Sobrou',brl(A.sobra),A.sobra<0?'neg':'')}</div>
  <div class="kp">${kp('Gastos / receita',A.rec?pct(A.gas/A.rec):'–')}${kp('Guardado / receita',A.rec?pct(A.net/A.rec):'–')}${kp('Extras fora do plano',brl(A.ext),'acc')}${kp('Total guardado hoje',brl(guardTotal(today())))}</div>
@@ -639,6 +643,7 @@ function rPainel(){
  ${rItens()}
  ${rProdutos()}
  ${rEvo(months)}
+ <button class="btn" id="anB" style="width:100%;margin-top:14px;border-radius:14px;display:flex;align-items:center;justify-content:space-between"><span>Analisar anos</span><span class="mute" aria-hidden="true">›</span></button>
  ${fxSection()}`}
 
 /* ---------- Guardado ---------- */
@@ -1044,7 +1049,7 @@ document.addEventListener('click',ev=>{
  menu(!!ev.target.closest('#mbt')&&!$('mm').classList.contains('ab'));bkM(!!ev.target.closest('#bkb')&&!$('bkm').classList.contains('ab'));
  showTip(ev.target)
  const t=ev.target.closest('button');if(!t||t.closest('dialog'))return;const D=t.dataset;
- if(D.tab){tab=D.tab;gAnim=true;render();scrollTo(0,0)}
+ if(D.tab){tab=D.tab;if(tab==='painel'){mode='real';if(pvw==='anos')pvw='geral'}gAnim=true;render();scrollTo(0,0)}
  else if(D.done){const x=S.tx.find(y=>y.id===D.done);if(x){x.done=true;x.paidAt=Date.now();if(x.date>today())x.date=today();save();render();const g=goal(x.place),i=g&&gInfo(g);toast(g?(i.ok?`Meta batida: ${g.name}!`:`Feito. ${g.name}: ${gPct(i)} da meta`):'Feito. Valor diferente? Toque em Editar.')}}
  else if(D.del)askApagar(D.del);
  else if(D.re)reativar(D.re);
@@ -1063,6 +1068,7 @@ document.addEventListener('click',ev=>{
  else if(t.id==='imXb'){imX=!imX;render();$('imXb').focus({preventScroll:true})}
  else if(t.id==='prB'){prAb=!prAb;render();$('prB').focus({preventScroll:true})}
  else if(D.go)openMeta(D.go);
+ else if(t.id==='anB'){pvw='anos';render();scrollTo(0,0);$('anV').focus({preventScroll:true})}else if(t.id==='anV'){pvw='geral';render();$('anB').scrollIntoView({block:'center'});$('anB').focus({preventScroll:true})}
  else if(D.pv){pvw=D.pv;render()}
  else if(D.yr){yrV=D.yr;render()}
  else if(t.id==='dGid')openGid();
