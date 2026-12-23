@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#141517"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Meu Fluxo</title>
+<title>Finance App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE calmo e preciso, ferramenta de uso diário de dinheiro
@@ -941,9 +941,9 @@ function openAjuda(){const web=/^https?:$/.test(location.protocol),org=location.
  dlg.innerHTML=`<form method="dialog"><h3 tabindex="-1" id="hT" style="outline:0">Como conectar o Drive</h3>
  <p class="mute" style="margin:8px 0 0;font-size:15px">Você faz isso uma vez só e leva uns 10 minutos. É mais fácil pelo computador. No fim, você terá um código, o ID do cliente, para colar aqui no app.</p>
  <ol class="aj">
- <li><b>Crie o projeto</b>Abra <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> e entre com a sua conta Google. No topo da página, clique no seletor de projetos e depois em "Novo projeto". Dê o nome Meu Fluxo e clique em "Criar". Confira se ele ficou selecionado no topo.</li>
+ <li><b>Crie o projeto</b>Abra <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> e entre com a sua conta Google. No topo da página, clique no seletor de projetos e depois em "Novo projeto". Dê o nome Finance App e clique em "Criar". Confira se ele ficou selecionado no topo.</li>
  <li><b>Ative o Drive</b>Na busca do topo, digite Google Drive API. Abra o resultado e clique em "Ativar".</li>
- <li><b>Preencha os dados do app</b>Na busca, digite Google Auth Platform e clique em "Começar". Preencha assim:<ul><li>Nome do app: Meu Fluxo</li><li>E-mail para suporte: o seu</li><li>Público: Externo</li><li>Dados de contato: o seu e-mail</li></ul></li>
+ <li><b>Preencha os dados do app</b>Na busca, digite Google Auth Platform e clique em "Começar". Preencha assim:<ul><li>Nome do app: Finance App</li><li>E-mail para suporte: o seu</li><li>Público: Externo</li><li>Dados de contato: o seu e-mail</li></ul></li>
  <li><b>Libere o seu e-mail</b>No menu, abra "Público-alvo". Em "Usuários de teste", adicione o e-mail da conta em que você quer salvar os backups.</li>
  <li><b>Crie o ID</b>No menu, abra "Clientes" e clique em "Criar cliente". Em tipo, escolha "Aplicativo da Web". Em "Origens JavaScript autorizadas", adicione este endereço:${web?`<span class="org"><code id="hO">${esc(org)}</code><button type="button" class="sm" id="hCp">Copiar</button></span>`:'<span class="org">Abra o app pelo endereço publicado na internet para ver aqui o que copiar.</span>'}Clique em "Criar".</li>
  <li><b>Cole aqui no app</b>Copie o ID do cliente, que termina em .apps.googleusercontent.com. Volte ao app, toque em "Conectar o Drive", cole o ID e salve.</li>
@@ -1059,7 +1059,7 @@ document.addEventListener('click',ev=>{
  else if(t.id==='keepDemo'){S.demo=false;save();render()}
  else if(t.id==='zero'){if(!zeroArm){zeroArm=1;t.textContent='Toque de novo para apagar tudo';setTimeout(()=>{zeroArm=0},4000)}else{const g=gid();S=blank();if(g)S.gid=g;save();zeroArm=0;render();toast('Pronto, tudo zerado. Comece pelo + Lançar.')}}
  else if(t.id==='reset'){if(!resetArm){resetArm=1;t.textContent='Toque de novo para confirmar';setTimeout(()=>{resetArm=0},4000)}else{S=seed();save();resetArm=0;render();toast('Dados de exemplo restaurados')}}
- else if(t.id==='exp'||D.bk==='exp'){const fn='backup-meu-fluxo-'+today()+'.json',data=JSON.stringify(S);const ok=()=>{S.lastBackup=today();save();render();toast('Backup baixado')};
+ else if(t.id==='exp'||D.bk==='exp'){const fn='backup-finance-app-'+today()+'.json',data=JSON.stringify(S);const ok=()=>{S.lastBackup=today();save();render();toast('Backup baixado')};
   if(DL){DL.save({filename:fn,data}).then(ok).catch(e=>toast(e&&e.code==='declined'?'Download cancelado':'Não deu para baixar aqui. Use "Copiar backup".'))}
   else{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();ok()}catch(e){toast('Não deu para baixar. Use "Copiar backup".')}}}
  else if(t.id==='imp'||D.bk==='imp')$('fileIn').click();
